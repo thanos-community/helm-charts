@@ -970,6 +970,7 @@ Each shard is a dict with:
   - isSharded whether sharding is enabled (drives the shard selector label)
   - minTime / maxTime  optional, from timePartitioning (--min-time/--max-time)
   - relabelConfigs     optional list, rendered into --selector.relabel-config
+  - resources          optional, from timePartitioning[].resources
 
 When sharding is disabled a single shard is returned with the unsuffixed
 name and no extras, so callers can range uniformly without changing the
@@ -999,6 +1000,7 @@ shards (hashmod on __block_id). Either dimension may be used on its own.
       {{- $shard := dict "index" $index "name" (printf "%s-%d" $base $index) "isSharded" true -}}
       {{- if and $useTime $tp.min -}}{{- $_ := set $shard "minTime" $tp.min -}}{{- end -}}
       {{- if and $useTime $tp.max -}}{{- $_ := set $shard "maxTime" $tp.max -}}{{- end -}}
+      {{- if and $useTime $tp.resources -}}{{- $_ := set $shard "resources" $tp.resources -}}{{- end -}}
       {{- $rc := list -}}
       {{- range $extra -}}{{- $rc = append $rc . -}}{{- end -}}
       {{- if $useHash -}}
