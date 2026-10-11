@@ -1,6 +1,6 @@
 # Thanos Helm Chart
 
-![Version: 0.53.0](https://img.shields.io/badge/Version-0.53.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.42.5](https://img.shields.io/badge/AppVersion-v0.42.5-informational?style=flat-square)
+![Version: 0.54.0](https://img.shields.io/badge/Version-0.54.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.42.5](https://img.shields.io/badge/AppVersion-v0.42.5-informational?style=flat-square)
 
 <p align="center"><img src="../../docs/imgs/thanos_logo_full.svg" alt="Thanos Logo" width="300"/></p>
 
@@ -980,6 +980,16 @@ The table below documents all available values. Top-level keys group settings by
 | compactor.affinity | object | {} | Affinity rules for Compactor pod scheduling. |
 | compactor.annotations | object | {} | Extra annotations applied to Compactor resources. |
 | compactor.containerSecurityContext | object | {} | Container security context for the Compactor. Overrides global.containerSecurityContext. |
+| compactor.cronJob.activeDeadlineSeconds | string | null | Maximum duration of one run in seconds. Unset when null. |
+| compactor.cronJob.backoffLimit | int | `0` | Job retries before it is marked failed. With the default `0`, the first container failure fails the Job and the next attempt waits for the next schedule: no retry in between. |
+| compactor.cronJob.enabled | bool | `false` | Render a CronJob instead of the Compactor StatefulSet. The `ThanosCompactIsDown` rule is skipped in this mode (no target between runs). `ThanosCompactHasNotRun` looks back 24h, so with a schedule less often than daily, add it to `global.thanosRules.disabledAlerts`. Without `--wait`, a halted run exits and the Job fails, so `ThanosCompactHalted` never fires and short runs may end before a scrape: watch failed runs through kube-state-metrics (`KubeJobFailed`). |
+| compactor.cronJob.failedJobsHistoryLimit | int | `3` | Number of failed finished Jobs to keep. |
+| compactor.cronJob.restartPolicy | string | `"OnFailure"` | Pod restart policy of the Job (`OnFailure` or `Never`). |
+| compactor.cronJob.schedule | string | `"0 */6 * * *"` | Cron schedule of the compaction runs. |
+| compactor.cronJob.startingDeadlineSeconds | string | null | Deadline in seconds to start a missed run. Unset when null. |
+| compactor.cronJob.successfulJobsHistoryLimit | int | `1` | Number of successful finished Jobs to keep. |
+| compactor.cronJob.suspend | bool | `false` | Suspend the schedule without deleting the CronJob. |
+| compactor.cronJob.timeZone | string | `""` | Time zone of the schedule (CronJob `spec.timeZone`). Empty uses the kube-controller-manager time zone. |
 | compactor.dnsConfig | object | {} | DNS configuration for Compactor pods. Overrides global.dnsConfig. |
 | compactor.enabled | bool | `true` | Enable the Compactor StatefulSet. |
 | compactor.extraArgs[0] | string | `"--log.level=info"` |  |
