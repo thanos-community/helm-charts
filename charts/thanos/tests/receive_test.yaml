@@ -422,30 +422,57 @@ tests:
 
   # -- Extra envFrom vars -----------------------------------------------
 
-  - it: merges global and component extraEnvFrom with component winning
+  - it: concatenates global and component extraEnvFrom in order and drops duplicates
     template: receive/statefulset.yaml
     set:
       receive.enabled: true
       global.extraEnvFrom:
-        - name: GLOBAL_FROM
-          value: global-value
-        - name: SHARED_FROM
-          value: global-value
+        - secretRef:
+            name: global-secret
+        - configMapRef:
+            name: shared
       receive.extraEnvFrom:
-        - name: SHARED_FROM
-          value: component-value
+        - configMapRef:
+            name: shared
+        - configMapRef:
+            name: component-config
+          prefix: COMPONENT_
     asserts:
-      - contains:
+      - equal:
           path: spec.template.spec.containers[0].envFrom
-          content:
-            name: GLOBAL_FROM
-            value: global-value
-      - contains:
-          path: spec.template.spec.containers[0].envFrom
-          content:
-            name: SHARED_FROM
-            value: component-value
+          value:
+            - secretRef:
+                name: global-secret
+            - configMapRef:
+                name: shared
+            - configMapRef:
+                name: component-config
+              prefix: COMPONENT_
 
+  - it: concatenates global, receive and router extraEnvFrom in order
+    template: receive/split/router-deployment.yaml
+    values:
+      - _split_defaults.yaml
+    set:
+      global.extraEnvFrom:
+        - secretRef:
+            name: global-secret
+      receive.extraEnvFrom:
+        - configMapRef:
+            name: receive-config
+      receive.router.extraEnvFrom:
+        - configMapRef:
+            name: router-config
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].envFrom
+          value:
+            - secretRef:
+                name: global-secret
+            - configMapRef:
+                name: receive-config
+            - configMapRef:
+                name: router-config
   # -- Security contexts ----------------------------------------------
 
   - it: applies global container security context

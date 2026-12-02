@@ -89,6 +89,17 @@
         "renovate",
         "github-actions"
       ]
+    },
+    {
+      "description": "kind used by the CI install tests. Its release notes decide which Kubernetes versions are tested, so each bump moves the test matrix to the new kind's node images.",
+      "matchPackageNames": [
+        "kubernetes-sigs/kind"
+      ],
+      "commitMessageTopic": "kind {{newVersion}} (CI Kubernetes versions)",
+      "labels": [
+        "renovate",
+        "github-actions"
+      ]
     }
   ],
   "customManagers": [
@@ -116,6 +127,19 @@
       ],
       "depNameTemplate": "quay.io/thanos/thanos",
       "datasourceTemplate": "docker",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Update the kind version used by the CI install tests",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/ci\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "KIND_VERSION:\\s+[\"']?(?<currentValue>v\\d+\\.\\d+\\.\\d+)[\"']?"
+      ],
+      "depNameTemplate": "kubernetes-sigs/kind",
+      "datasourceTemplate": "github-releases",
       "versioningTemplate": "semver"
     }
   ]
