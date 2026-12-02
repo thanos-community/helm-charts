@@ -2482,6 +2482,12 @@ storegateway:
   # Provide as an inline YAML string. See https://thanos.io/tip/components/store.md/#caching-bucket
   cachingBucketConfig: ""
 
+  # -- Optional index cache configuration (IN-MEMORY, Memcached or Redis),
+  # passed as `--index-cache.config-file`. Empty keeps the Thanos default,
+  # an in-memory cache. Provide as an inline YAML string; it goes through
+  # `tpl`. A change rolls the pods. See https://thanos.io/tip/components/store.md/#index-cache
+  indexCacheConfig: ""
+
   # -- Resource requests and limits for the Store Gateway container.
   # @default -- {}
   resources: {}

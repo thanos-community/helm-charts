@@ -1,0 +1,14 @@
+{{- if and .Values.storegateway.enabled .Values.storegateway.indexCacheConfig }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "thanos.compName" (list . "storegateway") }}-index-cache
+  namespace: {{ include "thanos.namespace" . }}
+  labels:
+    {{- include "thanos.labels" . | nindent 4 }}
+  annotations:
+    {{- include "thanos.annotations" (dict "Values" .Values "component" "storegateway-index-cache") | nindent 4 }}
+data:
+  index-cache.yaml: |
+    {{- tpl .Values.storegateway.indexCacheConfig . | nindent 4 }}
+{{- end }}
