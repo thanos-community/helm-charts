@@ -1575,6 +1575,30 @@ tests:
           content: --min-time=-2w
         documentIndex: 1
 
+  - it: renders extraArgs items through tpl in every shard
+    template: storegateway/statefulset.yaml
+    set:
+      storegateway.enabled: true
+      storegateway.sharded.enabled: true
+      storegateway.sharded.timePartitioning:
+        - min: "-6w"
+          max: "-2w"
+        - min: "-2w"
+          max: ""
+      storegateway.extraArgs:
+        - --label=ns="{{ .Release.Namespace }}"
+    asserts:
+      - hasDocuments:
+          count: 2
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --label=ns="NAMESPACE"
+        documentIndex: 0
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --label=ns="NAMESPACE"
+        documentIndex: 1
+
   - it: applies per-partition resources and falls back to storegateway.resources
     template: storegateway/statefulset.yaml
     set:

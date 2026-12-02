@@ -249,6 +249,17 @@ tests:
           path: spec.template.spec.containers[0].args
           content: "--log.level=debug"
 
+  - it: renders extraArgs items through tpl
+    template: query/deployment.yaml
+    set:
+      query.enabled: true
+      query.extraArgs:
+        - --label=ns="{{ .Release.Namespace }}"
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --label=ns="NAMESPACE"
+
   # -- Annotations and labels -----------------------------------------
 
   - it: applies component annotations

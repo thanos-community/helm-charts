@@ -78,7 +78,7 @@ spec:
             - --query.replica-label={{ . }}
           {{- end }}
           {{- range .Values.query.extraArgs }}
-            - {{ . | quote }}
+            - {{ tpl (toString .) $ | quote }}
           {{- end }}
           {{- include "thanos.extraEnvBlock" (dict "Values" .Values "component" "query") | nindent 10 }}
           {{- include "thanos.extraEnvFromBlock" (dict "Values" .Values "component" "query") | nindent 10 }}

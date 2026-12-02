@@ -86,7 +86,7 @@ spec:
             - --alert.query-url={{ .Values.ruler.alertQueryUrl }}
           {{- end }}
           {{- range .Values.ruler.extraArgs }}
-            - {{ . | quote }}
+            - {{ tpl (toString .) $ | quote }}
           {{- end }}
           {{- include "thanos.podEnvBlock" (dict "Values" .Values "component" "ruler") | nindent 10 }}
           ports:

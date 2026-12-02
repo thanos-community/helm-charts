@@ -149,6 +149,17 @@ tests:
             requests:
               memory: 2Gi
 
+  - it: renders extraArgs items through tpl in the job pod
+    template: compactor/cronjob.yaml
+    set:
+      compactor.cronJob.enabled: true
+      compactor.extraArgs:
+        - --label=ns="{{ .Release.Namespace }}"
+    asserts:
+      - contains:
+          path: spec.jobTemplate.spec.template.spec.containers[0].args
+          content: --label=ns="NAMESPACE"
+
   - it: skips the PDB and the VPA, which target long-running pods
     templates:
       - compactor/pdb.yaml
