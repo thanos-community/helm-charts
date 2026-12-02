@@ -1,0 +1,139 @@
+suite: ServiceMonitor annotations
+
+tests:
+  - it: merges global and Bucketweb ServiceMonitor annotations
+    template: bucket/servicemonitor.yaml
+    set:
+      bucket.enabled: true
+      bucket.bucketweb.enabled: true
+      global.serviceMonitor.enabled: true
+      global.serviceMonitor.annotations.global-annotation: global-value
+      bucket.bucketweb.serviceMonitor.annotations.component-annotation: bucketweb-value
+    asserts:
+      - equal:
+          path: metadata.annotations.global-annotation
+          value: global-value
+      - equal:
+          path: metadata.annotations.component-annotation
+          value: bucketweb-value
+
+  - it: merges global and Bucket Replicate ServiceMonitor annotations
+    template: bucket-replicate/servicemonitor.yaml
+    set:
+      bucketReplicate.enabled: true
+      global.serviceMonitor.enabled: true
+      global.serviceMonitor.annotations.global-annotation: global-value
+      bucketReplicate.serviceMonitor.annotations.component-annotation: bucket-replicate-value
+    asserts:
+      - equal:
+          path: metadata.annotations.global-annotation
+          value: global-value
+      - equal:
+          path: metadata.annotations.component-annotation
+          value: bucket-replicate-value
+
+  - it: merges global and Compactor ServiceMonitor annotations
+    template: compactor/servicemonitor.yaml
+    set:
+      compactor.enabled: true
+      global.serviceMonitor.enabled: true
+      global.serviceMonitor.annotations.global-annotation: global-value
+      compactor.serviceMonitor.annotations.component-annotation: compactor-value
+    asserts:
+      - equal:
+          path: metadata.annotations.global-annotation
+          value: global-value
+      - equal:
+          path: metadata.annotations.component-annotation
+          value: compactor-value
+
+  - it: merges global and Query ServiceMonitor annotations
+    template: query/servicemonitor.yaml
+    set:
+      query.enabled: true
+      global.serviceMonitor.enabled: true
+      global.serviceMonitor.annotations.global-annotation: global-value
+      query.serviceMonitor.annotations.component-annotation: query-value
+    asserts:
+      - equal:
+          path: metadata.annotations.global-annotation
+          value: global-value
+      - equal:
+          path: metadata.annotations.component-annotation
+          value: query-value
+
+  - it: merges global and Query Frontend ServiceMonitor annotations
+    template: query-frontend/servicemonitor.yaml
+    set:
+      queryFrontend.enabled: true
+      global.serviceMonitor.enabled: true
+      global.serviceMonitor.annotations.global-annotation: global-value
+      queryFrontend.serviceMonitor.annotations.component-annotation: query-frontend-value
+    asserts:
+      - equal:
+          path: metadata.annotations.global-annotation
+          value: global-value
+      - equal:
+          path: metadata.annotations.component-annotation
+          value: query-frontend-value
+
+  - it: merges global and Receive ServiceMonitor annotations
+    template: receive/servicemonitor.yaml
+    set:
+      receive.enabled: true
+      global.serviceMonitor.enabled: true
+      global.serviceMonitor.annotations.global-annotation: global-value
+      receive.serviceMonitor.annotations.component-annotation: receive-value
+    asserts:
+      - equal:
+          path: metadata.annotations.global-annotation
+          value: global-value
+      - equal:
+          path: metadata.annotations.component-annotation
+          value: receive-value
+
+  - it: merges global and Receive Router ServiceMonitor annotations
+    template: receive/split/router-servicemonitor.yaml
+    values:
+      - _split_defaults.yaml
+    set:
+      global.serviceMonitor.enabled: true
+      global.serviceMonitor.annotations.global-annotation: global-value
+      receive.router.serviceMonitor.annotations.component-annotation: receive-router-value
+    asserts:
+      - equal:
+          path: metadata.annotations.global-annotation
+          value: global-value
+      - equal:
+          path: metadata.annotations.component-annotation
+          value: receive-router-value
+
+  - it: merges global and Ruler ServiceMonitor annotations
+    template: ruler/servicemonitor.yaml
+    set:
+      ruler.enabled: true
+      global.serviceMonitor.enabled: true
+      global.serviceMonitor.annotations.global-annotation: global-value
+      ruler.serviceMonitor.annotations.component-annotation: ruler-value
+    asserts:
+      - equal:
+          path: metadata.annotations.global-annotation
+          value: global-value
+      - equal:
+          path: metadata.annotations.component-annotation
+          value: ruler-value
+
+  - it: merges global and Store Gateway ServiceMonitor annotations
+    template: storegateway/servicemonitor.yaml
+    set:
+      storegateway.enabled: true
+      global.serviceMonitor.enabled: true
+      global.serviceMonitor.annotations.global-annotation: global-value
+      storegateway.serviceMonitor.annotations.component-annotation: storegateway-value
+    asserts:
+      - equal:
+          path: metadata.annotations.global-annotation
+          value: global-value
+      - equal:
+          path: metadata.annotations.component-annotation
+          value: storegateway-value
