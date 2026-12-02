@@ -89,6 +89,19 @@
         "renovate",
         "github-actions"
       ]
+    },
+    {
+      "description": "kindest/node images in the CI install matrix: patch updates only, grouped. Each entry stays on its Kubernetes minor so the matrix keeps covering several minors; add new minors by hand (usually alongside a helm/kind-action bump that installs a kind release built for them).",
+      "matchPackageNames": [
+        "kindest/node"
+      ],
+      "groupName": "kind node images",
+      "groupSlug": "kindest-node",
+      "commitMessageTopic": "kind node images",
+      "labels": [
+        "renovate",
+        "github-actions"
+      ]
     }
   ],
   "customManagers": [
@@ -117,6 +130,21 @@
       "depNameTemplate": "quay.io/thanos/thanos",
       "datasourceTemplate": "docker",
       "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Update kindest/node patch versions in the CI install matrix",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/ci\\.ya?ml$/"
+      ],
+      "matchStringsStrategy": "recursive",
+      "matchStrings": [
+        "k8s:\\s*\\n(?:\\s+-\\s+v\\d+\\.\\d+\\.\\d+[^\\n]*\\n)+",
+        "-\\s+(?<currentValue>v\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "kindest/node",
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "regex:^v(?<compatibility>\\d+\\.\\d+)\\.(?<patch>\\d+)$"
     }
   ]
 }
