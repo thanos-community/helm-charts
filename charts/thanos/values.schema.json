@@ -4232,6 +4232,15 @@
           "title": "replicaLabels",
           "type": "array"
         },
+        "selectorLabels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Labels this Query advertises on its Info endpoint, one `--selector-label` flag per entry.",
+          "required": [],
+          "title": "selectorLabels",
+          "type": "object"
+        },
         "resources": {
           "additionalProperties": true,
           "description": "Resource requests and limits for the Query container.",
