@@ -133,6 +133,17 @@ tests:
           path: spec.template.spec.containers[0].args
           content: "--log.level=debug"
 
+  - it: renders extraArgs items through tpl
+    template: receive/statefulset.yaml
+    set:
+      receive.enabled: true
+      receive.extraArgs:
+        - --label=ns="{{ .Release.Namespace }}"
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --label=ns="NAMESPACE"
+
   - it: mounts persistence volume
     template: receive/statefulset.yaml
     set:
@@ -1011,6 +1022,18 @@ tests:
       - equal:
           path: metadata.annotations["cluster-autoscaler.kubernetes.io/safe-to-evict"]
           value: "false"
+
+  - it: renders router extraArgs items through tpl in split mode
+    template: receive/split/router-deployment.yaml
+    values:
+      - _split_defaults.yaml
+    set:
+      receive.router.extraArgs:
+        - --label=ns="{{ .Release.Namespace }}"
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --label=ns="NAMESPACE"
 
   - it: applies global.podAnnotations to receive router pod template in split mode
     template: receive/split/router-deployment.yaml

@@ -50,7 +50,7 @@ spec:
             - --http-address=0.0.0.0:{{ .Values.bucket.bucketweb.service.port }}
             - --objstore.config-file=/etc/thanos/objstore.yml
           {{- range .Values.bucket.bucketweb.extraArgs }}
-            - {{ . | quote }}
+            - {{ tpl (toString .) $ | quote }}
           {{- end }}
           {{- include "thanos.extraEnvBlock" (dict "Values" $ctx.Values "component" "bucketweb") | nindent 10 }}
           {{- include "thanos.extraEnvFromBlock" (dict "Values" $ctx.Values "component" "bucketweb") | nindent 10 }}

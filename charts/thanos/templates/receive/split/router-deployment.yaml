@@ -71,7 +71,7 @@ spec:
             - --receive.tenant-header={{ $cfg.tenancyHeader }}
             {{- end }}
             {{- range $rt.extraArgs }}
-            - {{ . | quote }}
+            - {{ tpl (toString .) $ | quote }}
             {{- end }}
           ports:
             - name: http

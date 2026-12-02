@@ -1,6 +1,6 @@
 # Thanos Helm Chart
 
-![Version: 0.54.1](https://img.shields.io/badge/Version-0.54.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.42.5](https://img.shields.io/badge/AppVersion-v0.42.5-informational?style=flat-square)
+![Version: 0.58.0](https://img.shields.io/badge/Version-0.58.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.42.5](https://img.shields.io/badge/AppVersion-v0.42.5-informational?style=flat-square)
 
 <p align="center"><img src="../../docs/imgs/thanos_logo_full.svg" alt="Thanos Logo" width="300"/></p>
 
@@ -825,7 +825,7 @@ The table below documents all available values. Top-level keys group settings by
 | bucket.bucketweb.containerSecurityContext | object | {} | Container security context for Bucketweb. Overrides global.containerSecurityContext. |
 | bucket.bucketweb.dnsConfig | object | {} | DNS configuration for Bucketweb pods. Overrides global.dnsConfig. |
 | bucket.bucketweb.enabled | bool | `false` | Enable the Bucketweb deployment (read-only object store browser). |
-| bucket.bucketweb.extraArgs | list | [] | Additional CLI arguments appended to the bucketweb command. |
+| bucket.bucketweb.extraArgs | list | [] | Additional CLI arguments appended to the bucketweb command. Items are rendered through `tpl`. |
 | bucket.bucketweb.extraContainers | list | [] | Extra sidecar containers for Bucketweb pods. |
 | bucket.bucketweb.extraEnv | list | [] | Extra environment variables injected into the Bucketweb container. |
 | bucket.bucketweb.extraEnvFrom | list | [] | Extra environment variable sources for the Bucketweb container. |
@@ -909,7 +909,7 @@ The table below documents all available values. Top-level keys group settings by
 | bucketReplicate.containerSecurityContext | object | {} | Container-level securityContext. Falls back to `global.containerSecurityContext`. |
 | bucketReplicate.dnsConfig | object | {} | Pod DNS configuration. Falls back to `global.dnsConfig`. |
 | bucketReplicate.enabled | bool | `false` | Enable the Bucket Replicate Deployment. |
-| bucketReplicate.extraArgs | list | [] | Additional CLI arguments appended to the command. |
+| bucketReplicate.extraArgs | list | [] | Additional CLI arguments appended to the command. Items are rendered through `tpl`. |
 | bucketReplicate.extraContainers | list | [] | Extra sidecar containers. Merged with `global.extraContainers`. |
 | bucketReplicate.extraEnv | list | [] | Extra environment variables. Merged with `global.extraEnv`. |
 | bucketReplicate.extraEnvFrom | list | [] | Extra environment variable sources. Merged with `global.extraEnvFrom`. |
@@ -1315,7 +1315,7 @@ The table below documents all available values. Top-level keys group settings by
 | queryFrontend.dnsConfig | object | {} | DNS configuration for Query Frontend pods. Overrides global.dnsConfig. |
 | queryFrontend.downstreamUrl | string | `""` | Downstream URL of the Query component. Leave empty to use the in-chart Query service endpoint (auto-resolved). |
 | queryFrontend.enabled | bool | `false` | Enable the Query Frontend Deployment. |
-| queryFrontend.extraArgs | list | [] | Additional CLI arguments appended to the `thanos query-frontend` command. |
+| queryFrontend.extraArgs | list | [] | Additional CLI arguments appended to the `thanos query-frontend` command. Items are rendered through `tpl`. |
 | queryFrontend.extraContainers | list | [] | Extra sidecar containers for Query Frontend pods. |
 | queryFrontend.extraEnv | list | [] | Extra environment variables injected into the Query Frontend container. |
 | queryFrontend.extraEnvFrom | list | [] | Extra environment variable sources for the Query Frontend container. |
@@ -1394,7 +1394,7 @@ The table below documents all available values. Top-level keys group settings by
 | receive.containerSecurityContext | object | {} | Container security context for Receive. Overrides global.containerSecurityContext. |
 | receive.dnsConfig | object | {} | DNS configuration for Receive pods. Overrides global.dnsConfig. |
 | receive.enabled | bool | `true` | Enable the Receive StatefulSet. |
-| receive.extraArgs | list | [] | Additional CLI arguments appended to the `thanos receive` command. |
+| receive.extraArgs | list | [] | Additional CLI arguments appended to the `thanos receive` command. Items are rendered through `tpl`. |
 | receive.extraContainers | list | [] | Extra sidecar containers for Receive pods. |
 | receive.extraEnv | list | [] | Extra environment variables injected into the Receive container. |
 | receive.extraEnvFrom | list | [] | Extra environment variable sources for the Receive container. |
@@ -1504,7 +1504,7 @@ The table below documents all available values. Top-level keys group settings by
 | receive.router.annotations | object | {} | Extra annotations applied to Router resources. |
 | receive.router.containerSecurityContext | object | {} | Container security context for the Router container. Falls back to receive.containerSecurityContext, then global.containerSecurityContext. |
 | receive.router.dnsConfig | object | {} | DNS configuration for Router pods. Falls back to receive.dnsConfig. |
-| receive.router.extraArgs | list | [] | Additional CLI arguments appended to the `thanos receive` command for the Router. |
+| receive.router.extraArgs | list | [] | Additional CLI arguments appended to the `thanos receive` command for the Router. Items are rendered through `tpl`. |
 | receive.router.extraContainers | list | [] | Extra sidecar containers for Router pods. |
 | receive.router.extraEnv | list | [] | Extra environment variables injected into the Router container. |
 | receive.router.extraEnvFrom | list | [] | Extra environment variable sources for the Router container. |
@@ -1643,7 +1643,7 @@ The table below documents all available values. Top-level keys group settings by
 | ruler.containerSecurityContext | object | {} | Container security context for Ruler. Overrides global.containerSecurityContext. |
 | ruler.dnsConfig | object | {} | DNS configuration for Ruler pods. Overrides global.dnsConfig. |
 | ruler.enabled | bool | `false` | Enable the Ruler StatefulSet. |
-| ruler.extraArgs | list | [] | Additional CLI arguments appended to the `thanos rule` command. |
+| ruler.extraArgs | list | [] | Additional CLI arguments appended to the `thanos rule` command. Items are rendered through `tpl`. |
 | ruler.extraContainers | list | [] | Extra sidecar containers for Ruler pods. |
 | ruler.extraEnv | list | [] | Extra environment variables injected into the Ruler container. |
 | ruler.extraEnvFrom | list | [] | Extra environment variable sources for the Ruler container. |
@@ -1754,7 +1754,7 @@ The table below documents all available values. Top-level keys group settings by
 | storegateway.containerSecurityContext | object | {} | Container security context for Store Gateway. Overrides global.containerSecurityContext. |
 | storegateway.dnsConfig | object | {} | DNS configuration for Store Gateway pods. Overrides global.dnsConfig. |
 | storegateway.enabled | bool | `true` | Enable the Store Gateway StatefulSet. |
-| storegateway.extraArgs | list | [] | Additional CLI arguments appended to the `thanos store` command. |
+| storegateway.extraArgs | list | [] | Additional CLI arguments appended to the `thanos store` command. Items are rendered through `tpl`. |
 | storegateway.extraContainers | list | [] | Extra sidecar containers for Store Gateway pods. |
 | storegateway.extraEnv | list | [] | Extra environment variables injected into the Store Gateway container. |
 | storegateway.extraEnvFrom | list | [] | Extra environment variable sources for the Store Gateway container. |

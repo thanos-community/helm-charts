@@ -593,7 +593,7 @@ bucket:
       # -- Target memory utilisation percentage. Null disables memory-based scaling.
       targetMemoryUtilizationPercentage: null
 
-    # -- Additional CLI arguments appended to the bucketweb command.
+    # -- Additional CLI arguments appended to the bucketweb command. Items are rendered through `tpl`.
     # @default -- []
     extraArgs: []
 
@@ -866,7 +866,7 @@ bucketReplicate:
     # @default -- {}
     labels: {}
 
-  # -- Additional CLI arguments appended to the command.
+  # -- Additional CLI arguments appended to the command. Items are rendered through `tpl`.
   # @default -- []
   extraArgs: []
 
@@ -1270,6 +1270,7 @@ compactor:
   # Additional CLI arguments appended to the `thanos compact` command.
   # `--wait` is always passed (the StatefulSet requires the compactor to run
   # continuously); retention is managed via `retention.*` above.
+  # Items are rendered through `tpl`.
   extraArgs:
     - --log.level=info
     - --log.format=logfmt
@@ -1700,6 +1701,7 @@ query:
     - ruler_replica
 
   # Additional CLI arguments appended to the `thanos query` command.
+  # Items are rendered through `tpl`.
   extraArgs:
     - --log.level=info
 
@@ -2021,7 +2023,7 @@ queryFrontend:
   # @default -- {}
   resources: {}
 
-  # -- Additional CLI arguments appended to the `thanos query-frontend` command.
+  # -- Additional CLI arguments appended to the `thanos query-frontend` command. Items are rendered through `tpl`.
   # @default -- []
   extraArgs: []
 
@@ -2486,7 +2488,7 @@ storegateway:
   # @default -- {}
   resources: {}
 
-  # -- Additional CLI arguments appended to the `thanos store` command.
+  # -- Additional CLI arguments appended to the `thanos store` command. Items are rendered through `tpl`.
   # @default -- []
   extraArgs: []
 
@@ -3023,7 +3025,7 @@ receive:
   # @default -- {}
   resources: {}
 
-  # -- Additional CLI arguments appended to the `thanos receive` command.
+  # -- Additional CLI arguments appended to the `thanos receive` command. Items are rendered through `tpl`.
   # @default -- []
   extraArgs: []
 
@@ -3440,7 +3442,7 @@ receive:
     # @default -- {}
     resources: {}
 
-    # -- Additional CLI arguments appended to the `thanos receive` command for the Router.
+    # -- Additional CLI arguments appended to the `thanos receive` command for the Router. Items are rendered through `tpl`.
     # @default -- []
     extraArgs: []
 
@@ -3864,7 +3866,7 @@ ruler:
   # @default -- {}
   resources: {}
 
-  # -- Additional CLI arguments appended to the `thanos rule` command.
+  # -- Additional CLI arguments appended to the `thanos rule` command. Items are rendered through `tpl`.
   # @default -- []
   extraArgs: []
 
