@@ -1,6 +1,6 @@
 # Thanos Helm Chart
 
-![Version: 0.54.1](https://img.shields.io/badge/Version-0.54.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.42.5](https://img.shields.io/badge/AppVersion-v0.42.5-informational?style=flat-square)
+![Version: 0.59.0](https://img.shields.io/badge/Version-0.59.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.42.5](https://img.shields.io/badge/AppVersion-v0.42.5-informational?style=flat-square)
 
 <p align="center"><img src="../../docs/imgs/thanos_logo_full.svg" alt="Thanos Logo" width="300"/></p>
 
@@ -992,9 +992,7 @@ The table below documents all available values. Top-level keys group settings by
 | compactor.cronJob.timeZone | string | `""` | Time zone of the schedule (CronJob `spec.timeZone`). Empty uses the kube-controller-manager time zone. |
 | compactor.dnsConfig | object | {} | DNS configuration for Compactor pods. Overrides global.dnsConfig. |
 | compactor.enabled | bool | `true` | Enable the Compactor StatefulSet. |
-| compactor.extraArgs[0] | string | `"--log.level=info"` |  |
-| compactor.extraArgs[1] | string | `"--log.format=logfmt"` |  |
-| compactor.extraArgs[2] | string | `"--consistency-delay=30m"` |  |
+| compactor.extraArgs | list | `[]` |  |
 | compactor.extraContainers | list | [] | Extra sidecar containers for the Compactor pod. |
 | compactor.extraEnv | list | [] | Extra environment variables injected into the Compactor container. |
 | compactor.extraEnvFrom | list | [] | Extra environment variable sources for the Compactor container. |
@@ -1017,6 +1015,7 @@ The table below documents all available values. Top-level keys group settings by
 | compactor.ingress.hosts[0].paths[0].pathType | string | `"Prefix"` |  |
 | compactor.ingress.tls | list | [] | TLS configuration for the Compactor Ingress. |
 | compactor.labels | object | {} | Extra labels applied to Compactor resources. |
+| compactor.logLevel | string | `"info"` | Log level of the Compactor (`--log.level`). Empty omits the flag. Ignored when `extraArgs` already carries a `--log.level` item. |
 | compactor.minReadySeconds | int | `0` | Minimum number of seconds for which a newly created Compactor Pod must be Running and Ready, without any container crashing, before it is considered available during a rolling update (StatefulSet `spec.minReadySeconds`). Defaults to 0 (available as soon as Ready); the field is omitted when 0. See https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/#minimum-ready-seconds |
 | compactor.nodeSelector | object | {} | Node selector for Compactor pod scheduling. |
 | compactor.pdb.enabled | bool | `false` | Enable a PodDisruptionBudget for the Compactor. |
@@ -1204,7 +1203,7 @@ The table below documents all available values. Top-level keys group settings by
 | query.endpoints.sdConfig.key | string | `"endpoints.yml"` | Key inside the ConfigMap holding the endpoint definitions. |
 | query.endpoints.sdConfig.reloadInterval | string | `""` | How often Query re-reads the endpoint definitions. Empty leaves the Thanos default. |
 | query.endpoints.static | list | [] | Optional static endpoint arguments. When non-empty will be added as extra endpoints. When `query.endpoints.autogen.enabled` is `false`, these will give you full control over the endpoints. |
-| query.extraArgs[0] | string | `"--log.level=info"` |  |
+| query.extraArgs | list | `[]` |  |
 | query.extraContainers | list | [] | Extra sidecar containers for Query pods. |
 | query.extraEnv | list | [] | Extra environment variables injected into the Query container. |
 | query.extraEnvFrom | list | [] | Extra environment variable sources for the Query container. |
@@ -1247,6 +1246,7 @@ The table below documents all available values. Top-level keys group settings by
 | query.ingress.http.tls | list | [] | TLS configuration for the Query HTTP Ingress. |
 | query.ingress.tls | list | [] | Deprecated. Use `query.ingress.http.tls` instead. |
 | query.labels | object | {} | Extra labels applied to Query resources. |
+| query.logLevel | string | `"info"` | Log level of the Query (`--log.level`). Empty omits the flag. Ignored when `extraArgs` already carries a `--log.level` item. |
 | query.nodeSelector | object | {} | Node selector for Query pod scheduling. |
 | query.pdb.enabled | bool | `false` | Enable a PodDisruptionBudget for Query. |
 | query.pdb.maxUnavailable | int or string | `""` | Maximum unavailable Query pods during a disruption. |

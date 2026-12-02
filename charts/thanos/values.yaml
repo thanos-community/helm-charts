@@ -1267,13 +1267,14 @@ compactor:
     # -- Retention for 1h downsampled blocks (--retention.resolution-1h).
     resolution1h: 365d
 
+  # -- Log level of the Compactor (`--log.level`). Empty omits the flag. Ignored
+  # when `extraArgs` already carries a `--log.level` item.
+  logLevel: info
+
   # Additional CLI arguments appended to the `thanos compact` command.
   # `--wait` is always passed (the StatefulSet requires the compactor to run
   # continuously); retention is managed via `retention.*` above.
-  extraArgs:
-    - --log.level=info
-    - --log.format=logfmt
-    - --consistency-delay=30m
+  extraArgs: []
 
   # -- Resource requests and limits for the Compactor container.
   # @default -- {}
@@ -1699,9 +1700,12 @@ query:
     - receive_replica
     - ruler_replica
 
+  # -- Log level of the Query (`--log.level`). Empty omits the flag. Ignored when
+  # `extraArgs` already carries a `--log.level` item.
+  logLevel: info
+
   # Additional CLI arguments appended to the `thanos query` command.
-  extraArgs:
-    - --log.level=info
+  extraArgs: []
 
   # -- Resource requests and limits for the Query container.
   # @default -- {}

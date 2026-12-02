@@ -249,6 +249,53 @@ tests:
           path: spec.template.spec.containers[0].args
           content: "--log.level=debug"
 
+  - it: renders --log.level=info by default
+    template: query/deployment.yaml
+    set:
+      query.enabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--log.level=info"
+
+  - it: renders the logLevel value as --log.level
+    template: query/deployment.yaml
+    set:
+      query.enabled: true
+      query.logLevel: debug
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--log.level=debug"
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: "--log.level=info"
+
+  - it: omits --log.level when logLevel is empty
+    template: query/deployment.yaml
+    set:
+      query.enabled: true
+      query.logLevel: ""
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: "--log.level="
+          any: true
+
+  - it: lets a --log.level item in extraArgs win over logLevel
+    template: query/deployment.yaml
+    set:
+      query.enabled: true
+      query.extraArgs:
+        - --log.level=warn
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--log.level=warn"
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: "--log.level=info"
+
   # -- Annotations and labels -----------------------------------------
 
   - it: applies component annotations

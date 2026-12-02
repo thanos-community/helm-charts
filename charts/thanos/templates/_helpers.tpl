@@ -1300,3 +1300,25 @@ An empty map renders as the empty string.
 PrometheusRule helpers live in templates/prometheusrule/_helpers.tpl
 to keep this global file focused on cross-cutting chart utilities.
 */ -}}
+
+{{- /*
+Render the `--log.level` flag of a component from its `logLevel` value.
+Renders nothing when `logLevel` is empty or when an `extraArgs` item already
+starts with `--log.level`: Thanos refuses a repeated non-repeatable flag, and
+values that put the flag in `extraArgs` predate `logLevel`.
+Usage:
+  {{- with include "thanos.logLevelArg" (dict "logLevel" .Values.query.logLevel "extraArgs" .Values.query.extraArgs) }}
+  - {{ . | quote }}
+  {{- end }}
+*/ -}}
+{{- define "thanos.logLevelArg" -}}
+{{- $set := false -}}
+{{- range .extraArgs | default list -}}
+{{- if hasPrefix "--log.level" (toString .) -}}
+{{- $set = true -}}
+{{- end -}}
+{{- end -}}
+{{- if and .logLevel (not $set) -}}
+--log.level={{ .logLevel }}
+{{- end -}}
+{{- end -}}

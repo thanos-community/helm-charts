@@ -126,6 +126,19 @@ tests:
           path: spec.jobTemplate.spec.activeDeadlineSeconds
           value: 7200
 
+  - it: renders the logLevel value in the job pod
+    template: compactor/cronjob.yaml
+    set:
+      compactor.cronJob.enabled: true
+      compactor.logLevel: debug
+    asserts:
+      - contains:
+          path: spec.jobTemplate.spec.template.spec.containers[0].args
+          content: --log.level=debug
+      - notContains:
+          path: spec.jobTemplate.spec.template.spec.containers[0].args
+          content: --log.level=info
+
   - it: keeps retention, extraArgs and resources in the job pod
     template: compactor/cronjob.yaml
     set:

@@ -105,6 +105,53 @@ tests:
           path: spec.template.spec.containers[0].args
           content: "--log.level=debug"
 
+  - it: renders --log.level=info by default
+    template: compactor/statefulset.yaml
+    set:
+      compactor.enabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--log.level=info"
+
+  - it: renders the logLevel value as --log.level
+    template: compactor/statefulset.yaml
+    set:
+      compactor.enabled: true
+      compactor.logLevel: debug
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--log.level=debug"
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: "--log.level=info"
+
+  - it: omits --log.level when logLevel is empty
+    template: compactor/statefulset.yaml
+    set:
+      compactor.enabled: true
+      compactor.logLevel: ""
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: "--log.level="
+          any: true
+
+  - it: lets a --log.level item in extraArgs win over logLevel
+    template: compactor/statefulset.yaml
+    set:
+      compactor.enabled: true
+      compactor.extraArgs:
+        - --log.level=warn
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "--log.level=warn"
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: "--log.level=info"
+
   - it: renders default retention flags and --wait
     template: compactor/statefulset.yaml
     set:
