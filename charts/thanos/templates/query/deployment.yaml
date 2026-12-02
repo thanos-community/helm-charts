@@ -77,6 +77,9 @@ spec:
           {{- range .Values.query.replicaLabels }}
             - --query.replica-label={{ . }}
           {{- end }}
+          {{- with include "thanos.logLevelArg" (dict "logLevel" .Values.query.logLevel "extraArgs" .Values.query.extraArgs) }}
+            - {{ . | quote }}
+          {{- end }}
           {{- range .Values.query.extraArgs }}
             - {{ . | quote }}
           {{- end }}
