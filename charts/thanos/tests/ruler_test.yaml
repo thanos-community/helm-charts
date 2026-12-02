@@ -438,30 +438,32 @@ tests:
 
   # -- Extra envFrom vars -----------------------------------------------
 
-  - it: merges global and component extraEnvFrom with component winning
+  - it: concatenates global and component extraEnvFrom in order and drops duplicates
     template: ruler/statefulset.yaml
     set:
       ruler.enabled: true
       global.extraEnvFrom:
-        - name: GLOBAL_FROM
-          value: global-value
-        - name: SHARED_FROM
-          value: global-value
+        - secretRef:
+            name: global-secret
+        - configMapRef:
+            name: shared
       ruler.extraEnvFrom:
-        - name: SHARED_FROM
-          value: component-value
+        - configMapRef:
+            name: shared
+        - configMapRef:
+            name: component-config
+          prefix: COMPONENT_
     asserts:
-      - contains:
+      - equal:
           path: spec.template.spec.containers[0].envFrom
-          content:
-            name: GLOBAL_FROM
-            value: global-value
-      - contains:
-          path: spec.template.spec.containers[0].envFrom
-          content:
-            name: SHARED_FROM
-            value: component-value
-
+          value:
+            - secretRef:
+                name: global-secret
+            - configMapRef:
+                name: shared
+            - configMapRef:
+                name: component-config
+              prefix: COMPONENT_
   - it: renders pod env injection with extraEnv and extraEnvFrom
     template: ruler/statefulset.yaml
     set:
@@ -470,8 +472,8 @@ tests:
         - name: LOG_FORMAT
           value: json
       ruler.extraEnvFrom:
-        - name: RULER_FROM
-          value: ruler-value
+        - secretRef:
+            name: ruler-secret
     asserts:
       - contains:
           path: spec.template.spec.containers[0].env
@@ -488,8 +490,8 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].envFrom
           content:
-            name: RULER_FROM
-            value: ruler-value
+            secretRef:
+              name: ruler-secret
 
   # -- Security contexts ----------------------------------------------
 

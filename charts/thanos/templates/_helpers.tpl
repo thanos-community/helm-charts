@@ -674,25 +674,22 @@ env:
 {{- else -}}
 {{- $component = index .Values .component | default dict -}}
 {{- end -}}
-{{- $merged := dict -}}
-{{- range (.Values.global.extraEnvFrom | default list) }}
-{{- $_ := set $merged .name . }}
-{{- end }}
-{{- range ($par.extraEnvFrom | default list) }}
-{{- $_ := set $merged .name . }}
-{{- end }}
-{{- range ($component.extraEnvFrom | default list) }}
-{{- $_ := set $merged .name . }}
-{{- end }}
-{{- range (keys $merged | sortAlpha) }}
-- {{ toYaml (index $merged .) | nindent 2 }}
+{{- /*
+EnvFromSource entries have no name to key on, so the lists are concatenated
+in order (global, parent, component) with exact duplicates dropped. When the
+same key comes from several sources, Kubernetes keeps the last one, so
+component entries take precedence over parent and global ones.
+*/ -}}
+{{- $merged := concat (.Values.global.extraEnvFrom | default list) ($par.extraEnvFrom | default list) ($component.extraEnvFrom | default list) | uniq -}}
+{{- range $merged }}
+- {{ toYaml . | indent 2 | trim }}
 {{- end }}
 {{- end }}
 
 {{- define "thanos.extraEnvFromBlock" -}}
 {{- if include "thanos.extraEnvFromItems" . }}
 envFrom:
-  {{- include "thanos.extraEnvFromItems" . | nindent 2 }}
+  {{- include "thanos.extraEnvFromItems" . | trim | nindent 2 }}
 {{- end }}
 {{- end }}
 
