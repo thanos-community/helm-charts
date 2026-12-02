@@ -82,6 +82,30 @@ tests:
           path: spec.template.spec.containers[0].args
           content: --query.replica-label=thanos_replica
 
+  - it: passes selector labels as CLI args
+    template: query/deployment.yaml
+    set:
+      query.enabled: true
+      query.selectorLabels:
+        k8s_cluster_name: prod-1
+        dc: europe-west4-1
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --selector-label=dc="europe-west4-1"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --selector-label=k8s_cluster_name="prod-1"
+
+  - it: renders no selector label by default
+    template: query/deployment.yaml
+    set:
+      query.enabled: true
+    asserts:
+      - notMatchRegex:
+          path: spec.template.spec.containers[0].args[*]
+          pattern: ^--selector-label=
+
   - it: sets default replica labels when nothing is specified
     template: query/deployment.yaml
     set:
