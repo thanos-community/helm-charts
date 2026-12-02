@@ -19,7 +19,8 @@ Context (.):
 {{- if .absentEnabled }}
 - name: thanos-component-absent
   rules:
-    {{- if .compactEnabled }}
+    {{- /* In CronJob mode no target exists between runs, so this would always fire. */}}
+    {{- if and .compactEnabled (not .compactCron) }}
     - alert: ThanosCompactIsDown
       annotations:
         {{- include "thanos.rules.alertAnnotations" (list "Thanos component has disappeared." "ThanosCompact has disappeared. Prometheus target for the component cannot be discovered." (printf "%s#alert-name-thanoscompactisdown" .runbook) .grAnn .abAnn) | nindent 8 }}

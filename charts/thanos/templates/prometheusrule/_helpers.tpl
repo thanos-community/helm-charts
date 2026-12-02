@@ -98,6 +98,7 @@ Usage:
   "bucketRepl"         $bucketRepl
   "absent"             $absent
   "compactEnabled"     (index $enabled "compact")
+  "compactCron"        (and (hasKey .Values "compactor") (dig "cronJob" "enabled" false (.Values.compactor | default dict)))
   "queryEnabled"       (index $enabled "query")
   "receiveEnabled"     (index $enabled "receive")
   "sidecarEnabled"     (index $enabled "sidecar")

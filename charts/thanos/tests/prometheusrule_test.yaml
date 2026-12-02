@@ -145,6 +145,21 @@ tests:
             alert: ThanosCompactIsDown
           any: true
 
+  - it: skips ThanosCompactIsDown but keeps thanos-compact in compactor CronJob mode
+    set:
+      compactor.cronJob.enabled: true
+    asserts:
+      - notContains:
+          path: spec.groups[?(@.name == "thanos-component-absent")].rules
+          content:
+            alert: ThanosCompactIsDown
+          any: true
+      - contains:
+          path: spec.groups[?(@.name == "thanos-compact")].rules
+          content:
+            alert: ThanosCompactMultipleRunning
+          any: true
+
   - it: disables thanos-query and ThanosQueryIsDown when query is disabled
     set:
       query.enabled: false
