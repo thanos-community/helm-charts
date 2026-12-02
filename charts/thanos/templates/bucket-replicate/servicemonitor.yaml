@@ -12,6 +12,8 @@ metadata:
     {{- if .Values.bucketReplicate.serviceMonitor.labels }}{{ toYaml .Values.bucketReplicate.serviceMonitor.labels | nindent 4 }}{{- end }}
   annotations:
     {{- include "thanos.annotations" (dict "Values" .Values "component" "bucketReplicate") | nindent 4 }}
+    {{- with .Values.global.serviceMonitor.annotations }}{{ toYaml . | nindent 4 }}{{- end }}
+    {{- with .Values.bucketReplicate.serviceMonitor.annotations }}{{ toYaml . | nindent 4 }}{{- end }}
 spec:
   namespaceSelector:
     matchNames:
