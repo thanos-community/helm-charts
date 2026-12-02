@@ -4295,6 +4295,22 @@
                 "integer",
                 "null"
               ]
+            },
+            "headless": {
+              "additionalProperties": false,
+              "description": "Headless Service exposing the gRPC Store API.",
+              "properties": {
+                "enabled": {
+                  "default": false,
+                  "description": "Render `<query>-headless`, a headless Service exposing the gRPC Store API, so a Query fronting this one can resolve every pod with `dns+` or `dnssrv+`.",
+                  "required": [],
+                  "title": "enabled",
+                  "type": "boolean"
+                }
+              },
+              "required": [],
+              "title": "headless",
+              "type": "object"
             }
           },
           "required": [
@@ -4302,7 +4318,8 @@
             "httpPort",
             "grpcPort",
             "annotations",
-            "labels"
+            "labels",
+            "headless"
           ],
           "title": "service",
           "type": "object"
