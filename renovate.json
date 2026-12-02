@@ -91,13 +91,11 @@
       ]
     },
     {
-      "description": "kindest/node images in the CI install matrix: patch updates only, grouped. Each entry stays on its Kubernetes minor so the matrix keeps covering several minors; add new minors by hand (usually alongside a helm/kind-action bump that installs a kind release built for them).",
+      "description": "kind used by the CI install tests. Its release notes decide which Kubernetes versions are tested, so each bump moves the test matrix to the new kind's node images.",
       "matchPackageNames": [
-        "kindest/node"
+        "kubernetes-sigs/kind"
       ],
-      "groupName": "kind node images",
-      "groupSlug": "kindest-node",
-      "commitMessageTopic": "kind node images",
+      "commitMessageTopic": "kind {{newVersion}} (CI Kubernetes versions)",
       "labels": [
         "renovate",
         "github-actions"
@@ -133,18 +131,16 @@
     },
     {
       "customType": "regex",
-      "description": "Update kindest/node patch versions in the CI install matrix",
+      "description": "Update the kind version used by the CI install tests",
       "managerFilePatterns": [
         "/^\\.github/workflows/ci\\.ya?ml$/"
       ],
-      "matchStringsStrategy": "recursive",
       "matchStrings": [
-        "k8s:\\s*\\n(?:\\s+-\\s+v\\d+\\.\\d+\\.\\d+[^\\n]*\\n)+",
-        "-\\s+(?<currentValue>v\\d+\\.\\d+\\.\\d+)"
+        "KIND_VERSION:\\s+[\"']?(?<currentValue>v\\d+\\.\\d+\\.\\d+)[\"']?"
       ],
-      "depNameTemplate": "kindest/node",
-      "datasourceTemplate": "docker",
-      "versioningTemplate": "regex:^v(?<compatibility>\\d+\\.\\d+)\\.(?<patch>\\d+)$"
+      "depNameTemplate": "kubernetes-sigs/kind",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver"
     }
   ]
 }
