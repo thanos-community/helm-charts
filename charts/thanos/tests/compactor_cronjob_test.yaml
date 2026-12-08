@@ -126,6 +126,21 @@ tests:
           path: spec.jobTemplate.spec.activeDeadlineSeconds
           value: 7200
 
+  - it: keeps the deduplication flags in the job pod
+    template: compactor/cronjob.yaml
+    set:
+      compactor.cronJob.enabled: true
+      compactor.deduplication.enabled: true
+      compactor.deduplication.replicaLabels:
+        - prometheus_replica
+    asserts:
+      - contains:
+          path: spec.jobTemplate.spec.template.spec.containers[0].args
+          content: --compact.enable-vertical-compaction
+      - contains:
+          path: spec.jobTemplate.spec.template.spec.containers[0].args
+          content: --deduplication.replica-label=prometheus_replica
+
   - it: keeps retention, extraArgs and resources in the job pod
     template: compactor/cronjob.yaml
     set:
