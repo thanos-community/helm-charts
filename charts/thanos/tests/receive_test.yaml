@@ -1967,3 +1967,74 @@ tests:
       - equal:
           path: metadata.name
           value: RELEASE-NAME-thanos-receive-router
+
+  # -- PodDisruptionBudget unhealthyPodEvictionPolicy ----------------
+
+  - it: PDB inherits unhealthyPodEvictionPolicy from global
+    template: receive/pdb.yaml
+    set:
+      receive.enabled: true
+      global.pdb.enabled: true
+      global.pdb.unhealthyPodEvictionPolicy: AlwaysAllow
+    asserts:
+      - equal:
+          path: spec.unhealthyPodEvictionPolicy
+          value: AlwaysAllow
+
+  - it: PDB unhealthyPodEvictionPolicy overrides global
+    template: receive/pdb.yaml
+    set:
+      receive.enabled: true
+      global.pdb.enabled: true
+      global.pdb.unhealthyPodEvictionPolicy: AlwaysAllow
+      receive.pdb.unhealthyPodEvictionPolicy: IfHealthyBudget
+    asserts:
+      - equal:
+          path: spec.unhealthyPodEvictionPolicy
+          value: IfHealthyBudget
+
+  - it: PDB does not set unhealthyPodEvictionPolicy by default
+    template: receive/pdb.yaml
+    set:
+      receive.enabled: true
+      receive.pdb.enabled: true
+      receive.pdb.minAvailable: 1
+    asserts:
+      - notExists:
+          path: spec.unhealthyPodEvictionPolicy
+
+  - it: router PDB inherits unhealthyPodEvictionPolicy from global
+    template: receive/split/router-pdb.yaml
+    values:
+      - _split_defaults.yaml
+    set:
+      global.pdb.enabled: true
+      global.pdb.unhealthyPodEvictionPolicy: AlwaysAllow
+    asserts:
+      - equal:
+          path: spec.unhealthyPodEvictionPolicy
+          value: AlwaysAllow
+
+  - it: router PDB unhealthyPodEvictionPolicy overrides global
+    template: receive/split/router-pdb.yaml
+    values:
+      - _split_defaults.yaml
+    set:
+      global.pdb.enabled: true
+      global.pdb.unhealthyPodEvictionPolicy: AlwaysAllow
+      receive.router.pdb.unhealthyPodEvictionPolicy: IfHealthyBudget
+    asserts:
+      - equal:
+          path: spec.unhealthyPodEvictionPolicy
+          value: IfHealthyBudget
+
+  - it: router PDB does not set unhealthyPodEvictionPolicy by default
+    template: receive/split/router-pdb.yaml
+    values:
+      - _split_defaults.yaml
+    set:
+      receive.router.pdb.enabled: true
+      receive.router.pdb.minAvailable: 1
+    asserts:
+      - notExists:
+          path: spec.unhealthyPodEvictionPolicy
