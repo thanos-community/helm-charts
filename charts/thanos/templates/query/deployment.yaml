@@ -83,6 +83,9 @@ spec:
           {{- range $name, $value := .Values.query.selectorLabels }}
             - {{ printf "--selector-label=%s=%s" $name ($value | quote) | quote }}
           {{- end }}
+          {{- range (include "thanos.autoGomemlimitArgs" (dict "root" $ "cfg" .Values.query) | fromYamlArray) }}
+            - {{ . | quote }}
+          {{- end }}
           {{- range .Values.query.extraArgs }}
             - {{ . | quote }}
           {{- end }}

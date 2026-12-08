@@ -88,6 +88,9 @@ spec:
             {{- if $cfg.tsdb.walCompression }}
             - --tsdb.wal-compression
             {{- end }}
+            {{- range (include "thanos.autoGomemlimitArgs" (dict "root" $ "cfg" $cfg) | fromYamlArray) }}
+            - {{ . | quote }}
+            {{- end }}
             {{- range $cfg.extraArgs }}
             - {{ . | quote }}
             {{- end }}

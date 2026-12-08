@@ -85,6 +85,9 @@ spec:
           {{- if .Values.ruler.alertQueryUrl }}
             - --alert.query-url={{ .Values.ruler.alertQueryUrl }}
           {{- end }}
+          {{- range (include "thanos.autoGomemlimitArgs" (dict "root" $ "cfg" .Values.ruler) | fromYamlArray) }}
+            - {{ . | quote }}
+          {{- end }}
           {{- range .Values.ruler.extraArgs }}
             - {{ . | quote }}
           {{- end }}

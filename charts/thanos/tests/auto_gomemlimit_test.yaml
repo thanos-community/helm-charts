@@ -1,0 +1,193 @@
+suite: auto GOMEMLIMIT
+
+tests:
+  # -- Defaults --------------------------------------------------------
+
+  - it: passes no gomemlimit flag by default
+    template: query/deployment.yaml
+    set:
+      query.enabled: true
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: --enable-auto-gomemlimit
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: --auto-gomemlimit.ratio=0.9
+
+  # -- Global setting --------------------------------------------------
+
+  - it: enables auto gomemlimit on query from the global setting
+    template: query/deployment.yaml
+    set:
+      query.enabled: true
+      global.autoGomemlimit.enabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --enable-auto-gomemlimit
+
+  - it: passes the global ratio
+    template: storegateway/statefulset.yaml
+    set:
+      storegateway.enabled: true
+      global.autoGomemlimit.enabled: true
+      global.autoGomemlimit.ratio: 0.8
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --enable-auto-gomemlimit
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --auto-gomemlimit.ratio=0.8
+
+  - it: enables auto gomemlimit on the compactor StatefulSet
+    template: compactor/statefulset.yaml
+    set:
+      compactor.enabled: true
+      global.autoGomemlimit.enabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --enable-auto-gomemlimit
+
+  - it: enables auto gomemlimit on the compactor CronJob
+    template: compactor/cronjob.yaml
+    set:
+      compactor.enabled: true
+      compactor.cronJob.enabled: true
+      global.autoGomemlimit.enabled: true
+    asserts:
+      - contains:
+          path: spec.jobTemplate.spec.template.spec.containers[0].args
+          content: --enable-auto-gomemlimit
+
+  - it: enables auto gomemlimit on query-frontend
+    template: query-frontend/deployment.yaml
+    set:
+      queryFrontend.enabled: true
+      global.autoGomemlimit.enabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --enable-auto-gomemlimit
+
+  - it: enables auto gomemlimit on the ruler
+    template: ruler/statefulset.yaml
+    set:
+      ruler.enabled: true
+      global.autoGomemlimit.enabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --enable-auto-gomemlimit
+
+  - it: enables auto gomemlimit on bucketweb
+    template: bucket/deployment.yaml
+    set:
+      bucket.bucketweb.enabled: true
+      global.autoGomemlimit.enabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --enable-auto-gomemlimit
+
+  - it: enables auto gomemlimit on bucket-replicate
+    template: bucket-replicate/deployment.yaml
+    set:
+      bucketReplicate.enabled: true
+      global.autoGomemlimit.enabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --enable-auto-gomemlimit
+
+  - it: enables auto gomemlimit on standalone receive
+    template: receive/statefulset.yaml
+    set:
+      receive.enabled: true
+      global.autoGomemlimit.enabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --enable-auto-gomemlimit
+
+  # -- Component overrides ---------------------------------------------
+
+  - it: lets a component turn it off when the global setting is on
+    template: query/deployment.yaml
+    set:
+      query.enabled: true
+      global.autoGomemlimit.enabled: true
+      query.autoGomemlimit.enabled: false
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: --enable-auto-gomemlimit
+
+  - it: lets a component turn it on when the global setting is off
+    template: query/deployment.yaml
+    set:
+      query.enabled: true
+      query.autoGomemlimit.enabled: true
+      query.autoGomemlimit.ratio: 0.75
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --enable-auto-gomemlimit
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --auto-gomemlimit.ratio=0.75
+
+  - it: prefers the component ratio over the global one
+    template: storegateway/statefulset.yaml
+    set:
+      storegateway.enabled: true
+      global.autoGomemlimit.enabled: true
+      global.autoGomemlimit.ratio: 0.8
+      storegateway.autoGomemlimit.ratio: 0.7
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --auto-gomemlimit.ratio=0.7
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: --auto-gomemlimit.ratio=0.8
+
+  - it: leaves the other components alone when one component enables it
+    template: storegateway/statefulset.yaml
+    set:
+      storegateway.enabled: true
+      query.autoGomemlimit.enabled: true
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: --enable-auto-gomemlimit
+
+  # -- Receive split mode ----------------------------------------------
+
+  - it: reads the ingester override in split mode
+    template: receive/statefulset.yaml
+    values:
+      - _split_defaults.yaml
+    set:
+      receive.ingester.autoGomemlimit.enabled: true
+      receive.ingester.autoGomemlimit.ratio: 0.85
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --enable-auto-gomemlimit
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --auto-gomemlimit.ratio=0.85
+
+  - it: reads the router override in split mode
+    template: receive/split/router-deployment.yaml
+    values:
+      - _split_defaults.yaml
+    set:
+      receive.router.autoGomemlimit.enabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --enable-auto-gomemlimit

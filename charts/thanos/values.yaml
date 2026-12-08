@@ -457,6 +457,15 @@ global:
     # Cannot be set at the same time as minAvailable.
     maxUnavailable: ""
 
+  # Automatic GOMEMLIMIT, inherited by every component (`<component>.autoGomemlimit` overrides it).
+  # Sets Go's soft memory limit from the container memory limit (cgroup), so the
+  # garbage collector works harder before the pod is OOM-killed.
+  autoGomemlimit:
+    # -- Pass `--enable-auto-gomemlimit` to every Thanos container.
+    enabled: false
+    # -- (string) Value of `--auto-gomemlimit.ratio` (fraction of the memory limit, Thanos default 0.9). Empty keeps the Thanos default.
+    ratio: ""
+
 # ======================================================================
 # Bucket component
 # Read-only web UI for inspecting object store blocks.
@@ -592,6 +601,14 @@ bucket:
       targetCPUUtilizationPercentage: 80
       # -- Target memory utilisation percentage. Null disables memory-based scaling.
       targetMemoryUtilizationPercentage: null
+
+    # Automatic GOMEMLIMIT for this component. Overrides `global.autoGomemlimit`.
+    autoGomemlimit:
+      # -- (bool) Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`.
+      # @default -- nil
+      enabled: null
+      # -- (string) Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`.
+      ratio: ""
 
     # -- Additional CLI arguments appended to the bucketweb command.
     # @default -- []
@@ -865,6 +882,14 @@ bucketReplicate:
     # -- Extra labels for the Bucket Replicate Service.
     # @default -- {}
     labels: {}
+
+  # Automatic GOMEMLIMIT for this component. Overrides `global.autoGomemlimit`.
+  autoGomemlimit:
+    # -- (bool) Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`.
+    # @default -- nil
+    enabled: null
+    # -- (string) Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`.
+    ratio: ""
 
   # -- Additional CLI arguments appended to the command.
   # @default -- []
@@ -1291,6 +1316,13 @@ compactor:
     # default 1:1 merge, suited to Receive replicas; `penalty` suits Prometheus
     # HA pairs scraping at slightly different times.
     func: ""
+  # Automatic GOMEMLIMIT for this component. Overrides `global.autoGomemlimit`.
+  autoGomemlimit:
+    # -- (bool) Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`.
+    # @default -- nil
+    enabled: null
+    # -- (string) Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`.
+    ratio: ""
 
   # Additional CLI arguments appended to the `thanos compact` command.
   # `--wait` is always passed (the StatefulSet requires the compactor to run
@@ -1738,6 +1770,13 @@ query:
   selectorLabels: {}
   # selectorLabels:
   #   dc: europe-west4-1
+  # Automatic GOMEMLIMIT for this component. Overrides `global.autoGomemlimit`.
+  autoGomemlimit:
+    # -- (bool) Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`.
+    # @default -- nil
+    enabled: null
+    # -- (string) Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`.
+    ratio: ""
 
   # Additional CLI arguments appended to the `thanos query` command.
   extraArgs: []
@@ -2059,6 +2098,14 @@ queryFrontend:
   # -- Resource requests and limits for the Query Frontend container.
   # @default -- {}
   resources: {}
+
+  # Automatic GOMEMLIMIT for this component. Overrides `global.autoGomemlimit`.
+  autoGomemlimit:
+    # -- (bool) Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`.
+    # @default -- nil
+    enabled: null
+    # -- (string) Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`.
+    ratio: ""
 
   # -- Additional CLI arguments appended to the `thanos query-frontend` command.
   # @default -- []
@@ -2538,6 +2585,14 @@ storegateway:
   # -- Resource requests and limits for the Store Gateway container.
   # @default -- {}
   resources: {}
+
+  # Automatic GOMEMLIMIT for this component. Overrides `global.autoGomemlimit`.
+  autoGomemlimit:
+    # -- (bool) Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`.
+    # @default -- nil
+    enabled: null
+    # -- (string) Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`.
+    ratio: ""
 
   # -- Additional CLI arguments appended to the `thanos store` command.
   # @default -- []
@@ -3076,6 +3131,14 @@ receive:
   # @default -- {}
   resources: {}
 
+  # Automatic GOMEMLIMIT for this component. Overrides `global.autoGomemlimit`.
+  autoGomemlimit:
+    # -- (bool) Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`.
+    # @default -- nil
+    enabled: null
+    # -- (string) Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`.
+    ratio: ""
+
   # -- Additional CLI arguments appended to the `thanos receive` command.
   # @default -- []
   extraArgs: []
@@ -3292,6 +3355,14 @@ receive:
     # @default -- nil
     hostUsers: null
 
+    # Automatic GOMEMLIMIT for this component. Overrides `global.autoGomemlimit`.
+    autoGomemlimit:
+      # -- (bool) Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`.
+      # @default -- nil
+      enabled: null
+      # -- (string) Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`.
+      ratio: ""
+
 
     # PersistentVolumeClaim configuration for the Ingester TSDB WAL.
     persistence:
@@ -3492,6 +3563,14 @@ receive:
     # -- Resource requests and limits for the Router container.
     # @default -- {}
     resources: {}
+
+    # Automatic GOMEMLIMIT for this component. Overrides `global.autoGomemlimit`.
+    autoGomemlimit:
+      # -- (bool) Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`.
+      # @default -- nil
+      enabled: null
+      # -- (string) Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`.
+      ratio: ""
 
     # -- Additional CLI arguments appended to the `thanos receive` command for the Router.
     # @default -- []
@@ -3916,6 +3995,14 @@ ruler:
   # -- Resource requests and limits for the Ruler container.
   # @default -- {}
   resources: {}
+
+  # Automatic GOMEMLIMIT for this component. Overrides `global.autoGomemlimit`.
+  autoGomemlimit:
+    # -- (bool) Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`.
+    # @default -- nil
+    enabled: null
+    # -- (string) Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`.
+    ratio: ""
 
   # -- Additional CLI arguments appended to the `thanos rule` command.
   # @default -- []
