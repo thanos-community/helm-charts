@@ -494,6 +494,16 @@ bucket:
       # -- Extra labels for the Bucketweb Service.
       # @default -- {}
       labels: {}
+      # -- External traffic policy of the Bucketweb Service (`Cluster` or `Local`).
+      # Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the
+      # client source IP and avoids a second hop between nodes.
+      externalTrafficPolicy: ""
+      # -- Load balancer implementation class of the Bucketweb Service, e.g.
+      # `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer.
+      loadBalancerClass: ""
+      # -- CIDRs allowed to reach the Bucketweb Service load balancer.
+      # Only rendered when `type` is LoadBalancer.
+      loadBalancerSourceRanges: []
 
     # Kubernetes Ingress configuration for Bucketweb.
     ingress:
@@ -865,6 +875,16 @@ bucketReplicate:
     # -- Extra labels for the Bucket Replicate Service.
     # @default -- {}
     labels: {}
+    # -- External traffic policy of the Bucket Replicate Service (`Cluster` or `Local`).
+    # Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the
+    # client source IP and avoids a second hop between nodes.
+    externalTrafficPolicy: ""
+    # -- Load balancer implementation class of the Bucket Replicate Service, e.g.
+    # `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer.
+    loadBalancerClass: ""
+    # -- CIDRs allowed to reach the Bucket Replicate Service load balancer.
+    # Only rendered when `type` is LoadBalancer.
+    loadBalancerSourceRanges: []
 
   # -- Additional CLI arguments appended to the command.
   # @default -- []
@@ -1157,6 +1177,16 @@ compactor:
     # -- Extra labels for the Compactor Service.
     # @default -- {}
     labels: {}
+    # -- External traffic policy of the Compactor Service (`Cluster` or `Local`).
+    # Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the
+    # client source IP and avoids a second hop between nodes.
+    externalTrafficPolicy: ""
+    # -- Load balancer implementation class of the Compactor Service, e.g.
+    # `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer.
+    loadBalancerClass: ""
+    # -- CIDRs allowed to reach the Compactor Service load balancer.
+    # Only rendered when `type` is LoadBalancer.
+    loadBalancerSourceRanges: []
 
   # Kubernetes Ingress configuration for the Compactor.
   ingress:
@@ -1494,6 +1524,16 @@ query:
     # -- Extra labels for the Query Service.
     # @default -- {}
     labels: {}
+    # -- External traffic policy of the Query Service (`Cluster` or `Local`).
+    # Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the
+    # client source IP and avoids a second hop between nodes.
+    externalTrafficPolicy: ""
+    # -- Load balancer implementation class of the Query Service, e.g.
+    # `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer.
+    loadBalancerClass: ""
+    # -- CIDRs allowed to reach the Query Service load balancer.
+    # Only rendered when `type` is LoadBalancer.
+    loadBalancerSourceRanges: []
 
   # Kubernetes Ingress configuration for the Query endpoint.
   ingress:
@@ -1923,6 +1963,16 @@ queryFrontend:
     # -- Extra labels for the Query Frontend Service.
     # @default -- {}
     labels: {}
+    # -- External traffic policy of the Query Frontend Service (`Cluster` or `Local`).
+    # Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the
+    # client source IP and avoids a second hop between nodes.
+    externalTrafficPolicy: ""
+    # -- Load balancer implementation class of the Query Frontend Service, e.g.
+    # `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer.
+    loadBalancerClass: ""
+    # -- CIDRs allowed to reach the Query Frontend Service load balancer.
+    # Only rendered when `type` is LoadBalancer.
+    loadBalancerSourceRanges: []
 
   # Kubernetes Ingress configuration for the Query Frontend.
   ingress:
@@ -2304,6 +2354,16 @@ storegateway:
     # -- Extra labels for the Store Gateway Service.
     # @default -- {}
     labels: {}
+    # -- External traffic policy of the Store Gateway Service (`Cluster` or `Local`).
+    # Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the
+    # client source IP and avoids a second hop between nodes.
+    externalTrafficPolicy: ""
+    # -- Load balancer implementation class of the Store Gateway Service, e.g.
+    # `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer.
+    loadBalancerClass: ""
+    # -- CIDRs allowed to reach the Store Gateway Service load balancer.
+    # Only rendered when `type` is LoadBalancer.
+    loadBalancerSourceRanges: []
 
   # Kubernetes Ingress configuration for the Store Gateway endpoint.
   ingress:
@@ -2820,6 +2880,16 @@ receive:
     # -- Extra labels for the Receive Service.
     # @default -- {}
     labels: {}
+    # -- External traffic policy of the Receive Service (`Cluster` or `Local`).
+    # Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the
+    # client source IP and avoids a second hop between nodes.
+    externalTrafficPolicy: ""
+    # -- Load balancer implementation class of the Receive Service, e.g.
+    # `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer.
+    loadBalancerClass: ""
+    # -- CIDRs allowed to reach the Receive Service load balancer.
+    # Only rendered when `type` is LoadBalancer.
+    loadBalancerSourceRanges: []
 
   # Kubernetes Ingress configuration for the Receive endpoint.
   ingress:
@@ -3315,6 +3385,16 @@ receive:
       # -- Extra labels for the Router Service.
       # @default -- {}
       labels: {}
+      # -- External traffic policy of the Router Service (`Cluster` or `Local`).
+      # Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the
+      # client source IP and avoids a second hop between nodes.
+      externalTrafficPolicy: ""
+      # -- Load balancer implementation class of the Router Service, e.g.
+      # `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer.
+      loadBalancerClass: ""
+      # -- CIDRs allowed to reach the Router Service load balancer.
+      # Only rendered when `type` is LoadBalancer.
+      loadBalancerSourceRanges: []
 
     # Kubernetes Ingress configuration for the Router HTTP/remote-write endpoint.
     ingress:
@@ -3779,6 +3859,16 @@ ruler:
     # -- Extra labels for the Ruler Service.
     # @default -- {}
     labels: {}
+    # -- External traffic policy of the Ruler Service (`Cluster` or `Local`).
+    # Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the
+    # client source IP and avoids a second hop between nodes.
+    externalTrafficPolicy: ""
+    # -- Load balancer implementation class of the Ruler Service, e.g.
+    # `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer.
+    loadBalancerClass: ""
+    # -- CIDRs allowed to reach the Ruler Service load balancer.
+    # Only rendered when `type` is LoadBalancer.
+    loadBalancerSourceRanges: []
 
   # Kubernetes Ingress configuration for the Ruler HTTP endpoint.
   ingress:

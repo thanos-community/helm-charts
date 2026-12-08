@@ -16,11 +16,16 @@ metadata:
     {{- toYaml . | nindent 4 }}
     {{- end }}
 spec:
-  type: {{ .Values.storegateway.service.type }}
   {{- if eq (include "thanos.storegateway.sharded" .) "true" }}
   # Headless so that the Query DNS-SRV discovery (dnssrv+_grpc._tcp) resolves
-  # every shard pod individually and fans out across all shards.
+  # every shard pod individually and fans out across all shards. A headless
+  # Service can only be ClusterIP: service.type applies to the per-shard
+  # Services below.
+  type: ClusterIP
   clusterIP: None
+  {{- else }}
+  type: {{ .Values.storegateway.service.type }}
+  {{- include "thanos.serviceTrafficFields" .Values.storegateway.service }}
   {{- end }}
   ports:
     # nodePorts are only valid on the aggregate Service while it has a cluster
@@ -72,6 +77,7 @@ metadata:
     {{- end }}
 spec:
   type: {{ $.Values.storegateway.service.type }}
+  {{- include "thanos.serviceTrafficFields" $.Values.storegateway.service }}
   ports:
     - name: http
       port: {{ $.Values.storegateway.service.httpPort }}
