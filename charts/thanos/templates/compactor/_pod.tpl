@@ -45,6 +45,9 @@ spec:
       {{- with .Values.compactor.retention.resolution1h }}
         - --retention.resolution-1h={{ . }}
       {{- end }}
+      {{- range (include "thanos.autoGomemlimitArgs" (dict "root" . "cfg" .Values.compactor) | fromYamlArray) }}
+        - {{ . | quote }}
+      {{- end }}
       {{- range .Values.compactor.extraArgs }}
         - {{ . | quote }}
       {{- end }}

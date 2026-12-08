@@ -70,6 +70,9 @@ spec:
             {{- if $cfg.tenancyHeader }}
             - --receive.tenant-header={{ $cfg.tenancyHeader }}
             {{- end }}
+            {{- range (include "thanos.autoGomemlimitArgs" (dict "root" $ "cfg" $rt) | fromYamlArray) }}
+            - {{ . | quote }}
+            {{- end }}
             {{- range $rt.extraArgs }}
             - {{ . | quote }}
             {{- end }}
