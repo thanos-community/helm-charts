@@ -9402,6 +9402,13 @@
               "title": "grpcPort",
               "type": "integer"
             },
+            "headless": {
+              "default": false,
+              "description": "Make the Store Gateway Service headless (`clusterIP: None`) even when sharding is disabled, so DNS-SRV discovery resolves every replica. Requires `type: ClusterIP`; node ports are then ignored. Sharded mode is always headless.",
+              "required": [],
+              "title": "headless",
+              "type": "boolean"
+            },
             "httpPort": {
               "default": 10902,
               "description": "HTTP port exposed by the Store Gateway Service.",

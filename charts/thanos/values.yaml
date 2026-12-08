@@ -2283,6 +2283,12 @@ storegateway:
   service:
     # -- Kubernetes Service type for the Store Gateway.
     type: ClusterIP
+    # -- Make the Store Gateway Service headless (`clusterIP: None`) even when
+    # sharding is disabled, so DNS-SRV discovery (`dnssrv+_grpc._tcp`, as used
+    # by Query's autogen endpoints or by a Query outside this release) resolves
+    # every replica instead of the single cluster IP. Requires `type: ClusterIP`;
+    # node ports are then ignored. Sharded mode is always headless.
+    headless: false
     # -- gRPC Store API port exposed by the Store Gateway Service.
     grpcPort: 10901
     # -- HTTP port exposed by the Store Gateway Service.
