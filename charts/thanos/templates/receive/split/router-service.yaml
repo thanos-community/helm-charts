@@ -18,6 +18,7 @@ metadata:
     {{- end }}
 spec:
   type: {{ $rt.service.type | default "ClusterIP" }}
+  {{- include "thanos.serviceTrafficFields" $rt.service }}
   ports:
     - name: http
       port: {{ $rt.service.httpPort | default 10902 }}
