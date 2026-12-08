@@ -53,3 +53,5 @@ annotations:
   artifacthub.io/changes: |
     - kind: added
       description: externalTrafficPolicy, loadBalancerClass and loadBalancerSourceRanges on the Service of every component (bucketweb, bucket replicate, compactor, query, query frontend, store gateway, receive, receive router and ruler), through the shared thanos.serviceTrafficFields helper. Each field is rendered only on the Service types Kubernetes accepts it on, externalTrafficPolicy on NodePort and LoadBalancer, the other two on LoadBalancer, so a ClusterIP Service renders as before. Headless Services are left untouched
+    - kind: fixed
+      description: A sharded Store Gateway with service.type LoadBalancer or NodePort rendered its headless aggregate Service with that type and clusterIP None, which the API server rejects. The aggregate Service is now always ClusterIP while headless; service.type and the traffic fields apply to the per-shard Services

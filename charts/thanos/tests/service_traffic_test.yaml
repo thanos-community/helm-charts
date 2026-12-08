@@ -177,6 +177,47 @@ tests:
           value:
             - 10.0.0.0/8
 
+  - it: keeps the headless sharded storegateway aggregate service ClusterIP
+    template: storegateway/service.yaml
+    documentIndex: 0
+    set:
+      storegateway.enabled: true
+      storegateway.sharded.enabled: true
+      storegateway.sharded.hashPartitioning.shards: 2
+      storegateway.service.type: LoadBalancer
+      storegateway.service.loadBalancerSourceRanges: [10.0.0.0/8]
+    asserts:
+      - equal:
+          path: spec.type
+          value: ClusterIP
+      - equal:
+          path: spec.clusterIP
+          value: None
+      - notExists:
+          path: spec.loadBalancerSourceRanges
+
+  - it: sets the traffic fields on the per-shard storegateway services
+    template: storegateway/service.yaml
+    documentIndex: 1
+    set:
+      storegateway.enabled: true
+      storegateway.sharded.enabled: true
+      storegateway.sharded.hashPartitioning.shards: 2
+      storegateway.service.type: LoadBalancer
+      storegateway.service.loadBalancerClass: service.k8s.aws/nlb
+      storegateway.service.loadBalancerSourceRanges: [10.0.0.0/8]
+    asserts:
+      - equal:
+          path: spec.type
+          value: LoadBalancer
+      - equal:
+          path: spec.loadBalancerClass
+          value: service.k8s.aws/nlb
+      - equal:
+          path: spec.loadBalancerSourceRanges
+          value:
+            - 10.0.0.0/8
+
   # -- Receive -----------------------------------------------------
 
   - it: sets the traffic fields on a LoadBalancer receive service
