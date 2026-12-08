@@ -1,6 +1,6 @@
 # Thanos Helm Chart
 
-![Version: 0.54.1](https://img.shields.io/badge/Version-0.54.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.42.5](https://img.shields.io/badge/AppVersion-v0.42.5-informational?style=flat-square)
+![Version: 0.55.0](https://img.shields.io/badge/Version-0.55.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.42.5](https://img.shields.io/badge/AppVersion-v0.42.5-informational?style=flat-square)
 
 <p align="center"><img src="../../docs/imgs/thanos_logo_full.svg" alt="Thanos Logo" width="300"/></p>
 
@@ -853,6 +853,7 @@ The table below documents all available values. Top-level keys group settings by
 | bucket.bucketweb.pdb.enabled | bool | `false` | Enable a PodDisruptionBudget for Bucketweb. |
 | bucket.bucketweb.pdb.maxUnavailable | int or string | `""` | Maximum unavailable Bucketweb pods during a disruption. |
 | bucket.bucketweb.pdb.minAvailable | int or string | `""` | Minimum available Bucketweb pods during a disruption. |
+| bucket.bucketweb.pdb.unhealthyPodEvictionPolicy | string | `""` | Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`. Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default. |
 | bucket.bucketweb.persistence | object | {} | Storage configuration for Bucketweb. Bucketweb is stateless; leave empty. |
 | bucket.bucketweb.podLabels | object | {} | Extra labels applied to Bucketweb pods (e.g. for workload identity). |
 | bucket.bucketweb.podSecurityContext | object | {} | Pod security context for Bucketweb. Overrides global.podSecurityContext. |
@@ -930,6 +931,7 @@ The table below documents all available values. Top-level keys group settings by
 | bucketReplicate.pdb.enabled | bool | `false` | Create a PodDisruptionBudget. Falls back to `global.pdb.enabled`. |
 | bucketReplicate.pdb.maxUnavailable | string | `""` | Maximum unavailable pods. Falls back to `global.pdb.maxUnavailable`. |
 | bucketReplicate.pdb.minAvailable | string | `""` | Minimum available pods. Falls back to `global.pdb.minAvailable`. |
+| bucketReplicate.pdb.unhealthyPodEvictionPolicy | string | `""` | Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`. Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default. |
 | bucketReplicate.podLabels | object | {} | Extra labels for the pods. |
 | bucketReplicate.podSecurityContext | object | {} | Pod-level securityContext. Falls back to `global.podSecurityContext`. |
 | bucketReplicate.priorityClassName | string | `""` | PriorityClass name. Falls back to `global.priorityClassName`. |
@@ -1022,6 +1024,7 @@ The table below documents all available values. Top-level keys group settings by
 | compactor.pdb.enabled | bool | `false` | Enable a PodDisruptionBudget for the Compactor. |
 | compactor.pdb.maxUnavailable | int or string | `""` | Maximum unavailable Compactor pods during a disruption. |
 | compactor.pdb.minAvailable | int or string | `""` | Minimum available Compactor pods during a disruption. |
+| compactor.pdb.unhealthyPodEvictionPolicy | string | `""` | Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`. Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default. |
 | compactor.persistence.accessModes[0] | string | `"ReadWriteOnce"` |  |
 | compactor.persistence.enabled | bool | `true` | Enable a PersistentVolumeClaim for the Compactor working directory. |
 | compactor.persistence.existingClaim | string | `""` | Use an existing PersistentVolumeClaim. When set, no volumeClaimTemplate is created and the named PVC is mounted directly. Takes precedence over size, storageClass and accessModes. |
@@ -1116,6 +1119,7 @@ The table below documents all available values. Top-level keys group settings by
 | global.pdb.enabled | bool | `false` | Enable a PodDisruptionBudget for every component. Individual components can override this with their own pdb.enabled. |
 | global.pdb.maxUnavailable | int or string | `""` | Maximum number of unavailable pods during a disruption. Cannot be set at the same time as minAvailable. |
 | global.pdb.minAvailable | int or string | `""` | Minimum number of available pods during a disruption. Cannot be set at the same time as maxUnavailable. |
+| global.pdb.unhealthyPodEvictionPolicy | string | `""` | Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`. `AlwaysAllow` lets a node drain evict pods that are not Ready even when the budget is exhausted. Empty keeps the Kubernetes default (`IfHealthyBudget`). |
 | global.podAnnotations | object | {} | Annotations added to every pod by default. Component-level annotations are merged on top. |
 | global.podSecurityContext | object | {} | Pod-level security context applied to every pod. Component-level values override this. |
 | global.priorityClassName | string | `""` | Priority class name applied to every pod by default. |
@@ -1251,6 +1255,7 @@ The table below documents all available values. Top-level keys group settings by
 | query.pdb.enabled | bool | `false` | Enable a PodDisruptionBudget for Query. |
 | query.pdb.maxUnavailable | int or string | `""` | Maximum unavailable Query pods during a disruption. |
 | query.pdb.minAvailable | int or string | `""` | Minimum available Query pods during a disruption. |
+| query.pdb.unhealthyPodEvictionPolicy | string | `""` | Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`. Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default. |
 | query.podLabels | object | {} | Extra labels applied to Query pods (e.g. for workload identity). |
 | query.podSecurityContext | object | {} | Pod security context for Query pods. Overrides global.podSecurityContext. |
 | query.priorityClassName | string | `""` | Priority class name for Query pods. |
@@ -1343,6 +1348,7 @@ The table below documents all available values. Top-level keys group settings by
 | queryFrontend.pdb.enabled | bool | `false` | Enable a PodDisruptionBudget for Query Frontend. |
 | queryFrontend.pdb.maxUnavailable | int or string | `""` | Maximum unavailable Query Frontend pods during a disruption. |
 | queryFrontend.pdb.minAvailable | int or string | `""` | Minimum available Query Frontend pods during a disruption. |
+| queryFrontend.pdb.unhealthyPodEvictionPolicy | string | `""` | Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`. Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default. |
 | queryFrontend.podLabels | object | {} | Extra labels applied to Query Frontend pods (e.g. for workload identity). |
 | queryFrontend.podSecurityContext | object | {} | Pod security context for Query Frontend pods. Overrides global.podSecurityContext. |
 | queryFrontend.priorityClassName | string | `""` | Priority class name for Query Frontend pods. |
@@ -1465,6 +1471,7 @@ The table below documents all available values. Top-level keys group settings by
 | receive.pdb.enabled | bool | `false` | Enable a PodDisruptionBudget for Receive. |
 | receive.pdb.maxUnavailable | int or string | `""` | Maximum unavailable Receive pods during a disruption. |
 | receive.pdb.minAvailable | int or string | `""` | Minimum available Receive pods during a disruption. |
+| receive.pdb.unhealthyPodEvictionPolicy | string | `""` | Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`. Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default. |
 | receive.persistence.accessModes[0] | string | `"ReadWriteOnce"` |  |
 | receive.persistence.enabled | bool | `true` | Enable a PersistentVolumeClaim for the Receive TSDB WAL. |
 | receive.persistence.existingClaim | string | `""` | Use an existing PersistentVolumeClaim. When set, no volumeClaimTemplate is created and the named PVC is mounted directly. Takes precedence over size, storageClass and accessModes. |
@@ -1539,6 +1546,7 @@ The table below documents all available values. Top-level keys group settings by
 | receive.router.pdb.enabled | bool | `false` | Enable a PodDisruptionBudget for Router. |
 | receive.router.pdb.maxUnavailable | int or string | `""` | Maximum unavailable Router pods during a disruption. |
 | receive.router.pdb.minAvailable | int or string | `""` | Minimum available Router pods during a disruption. |
+| receive.router.pdb.unhealthyPodEvictionPolicy | string | `""` | Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`. Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default. |
 | receive.router.podLabels | object | {} | Extra labels applied to Router pods (e.g. for workload identity). |
 | receive.router.podSecurityContext | object | {} | Pod security context for Router pods. Falls back to receive.podSecurityContext, then global.podSecurityContext. |
 | receive.router.priorityClassName | string | `""` | Priority class name for Router pods. Falls back to receive.priorityClassName. |
@@ -1672,6 +1680,7 @@ The table below documents all available values. Top-level keys group settings by
 | ruler.pdb.enabled | bool | `false` | Enable a PodDisruptionBudget for the Ruler. |
 | ruler.pdb.maxUnavailable | int or string | `""` | Maximum unavailable Ruler pods during a disruption. |
 | ruler.pdb.minAvailable | int or string | `""` | Minimum available Ruler pods during a disruption. |
+| ruler.pdb.unhealthyPodEvictionPolicy | string | `""` | Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`. Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default. |
 | ruler.persistence.accessModes[0] | string | `"ReadWriteOnce"` |  |
 | ruler.persistence.enabled | bool | `true` | Enable a PersistentVolumeClaim for the Ruler data directory. |
 | ruler.persistence.existingClaim | string | `""` | Use an existing PersistentVolumeClaim. When set, no volumeClaimTemplate is created and the named PVC is mounted directly. Takes precedence over size, storageClass and accessModes. |
@@ -1802,6 +1811,7 @@ The table below documents all available values. Top-level keys group settings by
 | storegateway.pdb.enabled | bool | `false` | Enable a PodDisruptionBudget for the Store Gateway. |
 | storegateway.pdb.maxUnavailable | int or string | `""` | Maximum unavailable Store Gateway pods during a disruption. |
 | storegateway.pdb.minAvailable | int or string | `""` | Minimum available Store Gateway pods during a disruption. |
+| storegateway.pdb.unhealthyPodEvictionPolicy | string | `""` | Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`. Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default. |
 | storegateway.persistence.accessModes[0] | string | `"ReadWriteOnce"` |  |
 | storegateway.persistence.enabled | bool | `true` | Enable a PersistentVolumeClaim for the Store Gateway index cache and chunk store. |
 | storegateway.persistence.existingClaim | string | `""` | Use an existing PersistentVolumeClaim. When set, no volumeClaimTemplate is created and the named PVC is mounted directly. Takes precedence over size, storageClass and accessModes. Not compatible with sharded mode — each shard requires its own PVC, use the default volumeClaimTemplates instead. |

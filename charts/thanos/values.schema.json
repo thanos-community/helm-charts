@@ -386,12 +386,21 @@
                       "type": "string"
                     }
                   ]
+                },
+                "unhealthyPodEvictionPolicy": {
+                  "default": "",
+                  "description": "Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.\nFalls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.",
+                  "enum": ["", "IfHealthyBudget", "AlwaysAllow"],
+                  "required": [],
+                  "title": "unhealthyPodEvictionPolicy",
+                  "type": "string"
                 }
               },
               "required": [
                 "enabled",
                 "minAvailable",
-                "maxUnavailable"
+                "maxUnavailable",
+                "unhealthyPodEvictionPolicy"
               ],
               "title": "pdb",
               "type": "object"
@@ -1165,12 +1174,21 @@
               "required": [],
               "title": "minAvailable",
               "type": ["string", "integer"]
+            },
+            "unhealthyPodEvictionPolicy": {
+              "default": "",
+              "description": "Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.\nFalls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.",
+              "enum": ["", "IfHealthyBudget", "AlwaysAllow"],
+              "required": [],
+              "title": "unhealthyPodEvictionPolicy",
+              "type": "string"
             }
           },
           "required": [
             "enabled",
             "minAvailable",
-            "maxUnavailable"
+            "maxUnavailable",
+            "unhealthyPodEvictionPolicy"
           ],
           "title": "pdb",
           "type": "object"
@@ -1714,12 +1732,21 @@
                   "type": "string"
                 }
               ]
+            },
+            "unhealthyPodEvictionPolicy": {
+              "default": "",
+              "description": "Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.\nFalls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.",
+              "enum": ["", "IfHealthyBudget", "AlwaysAllow"],
+              "required": [],
+              "title": "unhealthyPodEvictionPolicy",
+              "type": "string"
             }
           },
           "required": [
             "enabled",
             "minAvailable",
-            "maxUnavailable"
+            "maxUnavailable",
+            "unhealthyPodEvictionPolicy"
           ],
           "title": "pdb",
           "type": "object"
@@ -2793,12 +2820,21 @@
                   "type": "string"
                 }
               ]
+            },
+            "unhealthyPodEvictionPolicy": {
+              "default": "",
+              "description": "Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.\n`AlwaysAllow` lets a node drain evict pods that are not Ready even when the budget\nis exhausted. Empty keeps the Kubernetes default (`IfHealthyBudget`).",
+              "enum": ["", "IfHealthyBudget", "AlwaysAllow"],
+              "required": [],
+              "title": "unhealthyPodEvictionPolicy",
+              "type": "string"
             }
           },
           "required": [
             "enabled",
             "minAvailable",
-            "maxUnavailable"
+            "maxUnavailable",
+            "unhealthyPodEvictionPolicy"
           ],
           "title": "pdb",
           "type": "object"
@@ -3953,12 +3989,21 @@
                   "type": "string"
                 }
               ]
+            },
+            "unhealthyPodEvictionPolicy": {
+              "default": "",
+              "description": "Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.\nFalls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.",
+              "enum": ["", "IfHealthyBudget", "AlwaysAllow"],
+              "required": [],
+              "title": "unhealthyPodEvictionPolicy",
+              "type": "string"
             }
           },
           "required": [
             "enabled",
             "minAvailable",
-            "maxUnavailable"
+            "maxUnavailable",
+            "unhealthyPodEvictionPolicy"
           ],
           "title": "pdb",
           "type": "object"
@@ -4897,12 +4942,21 @@
                   "type": "string"
                 }
               ]
+            },
+            "unhealthyPodEvictionPolicy": {
+              "default": "",
+              "description": "Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.\nFalls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.",
+              "enum": ["", "IfHealthyBudget", "AlwaysAllow"],
+              "required": [],
+              "title": "unhealthyPodEvictionPolicy",
+              "type": "string"
             }
           },
           "required": [
             "enabled",
             "minAvailable",
-            "maxUnavailable"
+            "maxUnavailable",
+            "unhealthyPodEvictionPolicy"
           ],
           "title": "pdb",
           "type": "object"
@@ -6296,12 +6350,21 @@
                   "type": "string"
                 }
               ]
+            },
+            "unhealthyPodEvictionPolicy": {
+              "default": "",
+              "description": "Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.\nFalls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.",
+              "enum": ["", "IfHealthyBudget", "AlwaysAllow"],
+              "required": [],
+              "title": "unhealthyPodEvictionPolicy",
+              "type": "string"
             }
           },
           "required": [
             "enabled",
             "minAvailable",
-            "maxUnavailable"
+            "maxUnavailable",
+            "unhealthyPodEvictionPolicy"
           ],
           "title": "pdb",
           "type": "object"
@@ -7560,12 +7623,21 @@
                   "type": "string"
                 }
               ]
+            },
+            "unhealthyPodEvictionPolicy": {
+              "default": "",
+              "description": "Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.\nFalls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.",
+              "enum": ["", "IfHealthyBudget", "AlwaysAllow"],
+              "required": [],
+              "title": "unhealthyPodEvictionPolicy",
+              "type": "string"
             }
           },
           "required": [
             "enabled",
             "minAvailable",
-            "maxUnavailable"
+            "maxUnavailable",
+            "unhealthyPodEvictionPolicy"
           ],
           "title": "pdb",
           "type": "object"
@@ -9013,12 +9085,21 @@
                   "type": "string"
                 }
               ]
+            },
+            "unhealthyPodEvictionPolicy": {
+              "default": "",
+              "description": "Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.\nFalls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.",
+              "enum": ["", "IfHealthyBudget", "AlwaysAllow"],
+              "required": [],
+              "title": "unhealthyPodEvictionPolicy",
+              "type": "string"
             }
           },
           "required": [
             "enabled",
             "minAvailable",
-            "maxUnavailable"
+            "maxUnavailable",
+            "unhealthyPodEvictionPolicy"
           ],
           "title": "pdb",
           "type": "object"

@@ -3,6 +3,7 @@
 {{- $pdb := $cfg.pdb -}}
 {{- $minAvail := $pdb.minAvailable | default .Values.global.pdb.minAvailable -}}
 {{- $maxUnavail := $pdb.maxUnavailable | default .Values.global.pdb.maxUnavailable -}}
+{{- $unhealthyEviction := $pdb.unhealthyPodEvictionPolicy | default .Values.global.pdb.unhealthyPodEvictionPolicy -}}
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
@@ -21,5 +22,8 @@ spec:
   minAvailable: {{ $minAvail }}
   {{- else if $maxUnavail }}
   maxUnavailable: {{ $maxUnavail }}
+  {{- end }}
+  {{- with $unhealthyEviction }}
+  unhealthyPodEvictionPolicy: {{ . }}
   {{- end }}
 {{- end }}

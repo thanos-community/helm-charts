@@ -945,3 +945,38 @@ tests:
       - equal:
           path: metadata.name
           value: RELEASE-NAME-thanos-query-frontend
+
+  # -- PodDisruptionBudget unhealthyPodEvictionPolicy ----------------
+
+  - it: PDB inherits unhealthyPodEvictionPolicy from global
+    template: query-frontend/pdb.yaml
+    set:
+      queryFrontend.enabled: true
+      global.pdb.enabled: true
+      global.pdb.unhealthyPodEvictionPolicy: AlwaysAllow
+    asserts:
+      - equal:
+          path: spec.unhealthyPodEvictionPolicy
+          value: AlwaysAllow
+
+  - it: PDB unhealthyPodEvictionPolicy overrides global
+    template: query-frontend/pdb.yaml
+    set:
+      queryFrontend.enabled: true
+      global.pdb.enabled: true
+      global.pdb.unhealthyPodEvictionPolicy: AlwaysAllow
+      queryFrontend.pdb.unhealthyPodEvictionPolicy: IfHealthyBudget
+    asserts:
+      - equal:
+          path: spec.unhealthyPodEvictionPolicy
+          value: IfHealthyBudget
+
+  - it: PDB does not set unhealthyPodEvictionPolicy by default
+    template: query-frontend/pdb.yaml
+    set:
+      queryFrontend.enabled: true
+      queryFrontend.pdb.enabled: true
+      queryFrontend.pdb.minAvailable: 1
+    asserts:
+      - notExists:
+          path: spec.unhealthyPodEvictionPolicy
