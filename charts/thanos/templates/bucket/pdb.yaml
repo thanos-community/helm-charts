@@ -1,6 +1,7 @@
 {{- if and .Values.bucket.enabled .Values.bucket.bucketweb.enabled (or .Values.bucket.bucketweb.pdb.enabled .Values.global.pdb.enabled) }}
 {{- $minAvail := .Values.bucket.bucketweb.pdb.minAvailable | default .Values.global.pdb.minAvailable -}}
 {{- $maxUnavail := .Values.bucket.bucketweb.pdb.maxUnavailable | default .Values.global.pdb.maxUnavailable -}}
+{{- $unhealthyEviction := .Values.bucket.bucketweb.pdb.unhealthyPodEvictionPolicy | default .Values.global.pdb.unhealthyPodEvictionPolicy -}}
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
@@ -19,5 +20,8 @@ spec:
   minAvailable: {{ $minAvail }}
   {{- else if $maxUnavail }}
   maxUnavailable: {{ $maxUnavail }}
+  {{- end }}
+  {{- with $unhealthyEviction }}
+  unhealthyPodEvictionPolicy: {{ . }}
   {{- end }}
 {{- end }}

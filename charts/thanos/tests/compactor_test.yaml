@@ -987,3 +987,38 @@ tests:
       - equal:
           path: metadata.name
           value: RELEASE-NAME-thanos-compactor
+
+  # -- PodDisruptionBudget unhealthyPodEvictionPolicy ----------------
+
+  - it: PDB inherits unhealthyPodEvictionPolicy from global
+    template: compactor/pdb.yaml
+    set:
+      compactor.enabled: true
+      global.pdb.enabled: true
+      global.pdb.unhealthyPodEvictionPolicy: AlwaysAllow
+    asserts:
+      - equal:
+          path: spec.unhealthyPodEvictionPolicy
+          value: AlwaysAllow
+
+  - it: PDB unhealthyPodEvictionPolicy overrides global
+    template: compactor/pdb.yaml
+    set:
+      compactor.enabled: true
+      global.pdb.enabled: true
+      global.pdb.unhealthyPodEvictionPolicy: AlwaysAllow
+      compactor.pdb.unhealthyPodEvictionPolicy: IfHealthyBudget
+    asserts:
+      - equal:
+          path: spec.unhealthyPodEvictionPolicy
+          value: IfHealthyBudget
+
+  - it: PDB does not set unhealthyPodEvictionPolicy by default
+    template: compactor/pdb.yaml
+    set:
+      compactor.enabled: true
+      compactor.pdb.enabled: true
+      compactor.pdb.minAvailable: 1
+    asserts:
+      - notExists:
+          path: spec.unhealthyPodEvictionPolicy

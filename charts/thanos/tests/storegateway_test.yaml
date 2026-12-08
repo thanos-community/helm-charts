@@ -1783,3 +1783,58 @@ tests:
           path: spec.scaleTargetRef.name
           value: RELEASE-NAME-thanos-storegateway-1
         documentIndex: 1
+
+  # -- PodDisruptionBudget unhealthyPodEvictionPolicy ----------------
+
+  - it: PDB inherits unhealthyPodEvictionPolicy from global
+    template: storegateway/pdb.yaml
+    set:
+      storegateway.enabled: true
+      global.pdb.enabled: true
+      global.pdb.unhealthyPodEvictionPolicy: AlwaysAllow
+    asserts:
+      - equal:
+          path: spec.unhealthyPodEvictionPolicy
+          value: AlwaysAllow
+
+  - it: PDB unhealthyPodEvictionPolicy overrides global
+    template: storegateway/pdb.yaml
+    set:
+      storegateway.enabled: true
+      global.pdb.enabled: true
+      global.pdb.unhealthyPodEvictionPolicy: AlwaysAllow
+      storegateway.pdb.unhealthyPodEvictionPolicy: IfHealthyBudget
+    asserts:
+      - equal:
+          path: spec.unhealthyPodEvictionPolicy
+          value: IfHealthyBudget
+
+  - it: PDB does not set unhealthyPodEvictionPolicy by default
+    template: storegateway/pdb.yaml
+    set:
+      storegateway.enabled: true
+      storegateway.pdb.enabled: true
+      storegateway.pdb.minAvailable: 1
+    asserts:
+      - notExists:
+          path: spec.unhealthyPodEvictionPolicy
+
+  - it: sets unhealthyPodEvictionPolicy on every shard PDB
+    template: storegateway/pdb.yaml
+    set:
+      storegateway.enabled: true
+      storegateway.sharded.enabled: true
+      storegateway.sharded.hashPartitioning.shards: 2
+      storegateway.pdb.enabled: true
+      storegateway.pdb.unhealthyPodEvictionPolicy: AlwaysAllow
+    asserts:
+      - hasDocuments:
+          count: 2
+      - equal:
+          documentIndex: 0
+          path: spec.unhealthyPodEvictionPolicy
+          value: AlwaysAllow
+      - equal:
+          documentIndex: 1
+          path: spec.unhealthyPodEvictionPolicy
+          value: AlwaysAllow

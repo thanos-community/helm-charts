@@ -337,3 +337,38 @@ tests:
           content:
             name: thanos-bucket-replicate
           any: true
+
+  # -- PodDisruptionBudget unhealthyPodEvictionPolicy ----------------
+
+  - it: PDB inherits unhealthyPodEvictionPolicy from global
+    template: bucket-replicate/pdb.yaml
+    set:
+      bucketReplicate.enabled: true
+      global.pdb.enabled: true
+      global.pdb.unhealthyPodEvictionPolicy: AlwaysAllow
+    asserts:
+      - equal:
+          path: spec.unhealthyPodEvictionPolicy
+          value: AlwaysAllow
+
+  - it: PDB unhealthyPodEvictionPolicy overrides global
+    template: bucket-replicate/pdb.yaml
+    set:
+      bucketReplicate.enabled: true
+      global.pdb.enabled: true
+      global.pdb.unhealthyPodEvictionPolicy: AlwaysAllow
+      bucketReplicate.pdb.unhealthyPodEvictionPolicy: IfHealthyBudget
+    asserts:
+      - equal:
+          path: spec.unhealthyPodEvictionPolicy
+          value: IfHealthyBudget
+
+  - it: PDB does not set unhealthyPodEvictionPolicy by default
+    template: bucket-replicate/pdb.yaml
+    set:
+      bucketReplicate.enabled: true
+      bucketReplicate.pdb.enabled: true
+      bucketReplicate.pdb.minAvailable: 1
+    asserts:
+      - notExists:
+          path: spec.unhealthyPodEvictionPolicy
