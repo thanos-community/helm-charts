@@ -1,6 +1,6 @@
 # Thanos Helm Chart
 
-![Version: 0.54.1](https://img.shields.io/badge/Version-0.54.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.42.5](https://img.shields.io/badge/AppVersion-v0.42.5-informational?style=flat-square)
+![Version: 0.55.0](https://img.shields.io/badge/Version-0.55.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.42.5](https://img.shields.io/badge/AppVersion-v0.42.5-informational?style=flat-square)
 
 <p align="center"><img src="../../docs/imgs/thanos_logo_full.svg" alt="Thanos Logo" width="300"/></p>
 
@@ -990,6 +990,9 @@ The table below documents all available values. Top-level keys group settings by
 | compactor.cronJob.successfulJobsHistoryLimit | int | `1` | Number of successful finished Jobs to keep. |
 | compactor.cronJob.suspend | bool | `false` | Suspend the schedule without deleting the CronJob. |
 | compactor.cronJob.timeZone | string | `""` | Time zone of the schedule (CronJob `spec.timeZone`). Empty uses the kube-controller-manager time zone. |
+| compactor.deduplication.enabled | bool | `false` | Enable vertical compaction and deduplication of the blocks that differ only by `replicaLabels` (--compact.enable-vertical-compaction). |
+| compactor.deduplication.func | string | `""` | Deduplication algorithm (--deduplication.func). Empty keeps the Thanos default 1:1 merge, suited to Receive replicas; `penalty` suits Prometheus HA pairs scraping at slightly different times. |
+| compactor.deduplication.replicaLabels | list | `[]` | Labels marking the replicas to merge. Each one is rendered as a separate --deduplication.replica-label flag. Usually the same labels as `query.replicaLabels`. Required when `enabled` is true. |
 | compactor.dnsConfig | object | {} | DNS configuration for Compactor pods. Overrides global.dnsConfig. |
 | compactor.enabled | bool | `true` | Enable the Compactor StatefulSet. |
 | compactor.extraArgs[0] | string | `"--log.level=info"` |  |
