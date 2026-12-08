@@ -1743,6 +1743,59 @@ tests:
       - notExists:
           path: spec.clusterIP
 
+  - it: makes the service headless when service.headless is true
+    template: storegateway/service.yaml
+    set:
+      storegateway.enabled: true
+      storegateway.service.headless: true
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: spec.clusterIP
+          value: None
+
+  - it: drops node ports when service.headless is true
+    template: storegateway/service.yaml
+    set:
+      storegateway.enabled: true
+      storegateway.service.headless: true
+      storegateway.service.httpNodePort: 30902
+      storegateway.service.grpcNodePort: 30901
+    asserts:
+      - notExists:
+          path: spec.ports[0].nodePort
+      - notExists:
+          path: spec.ports[1].nodePort
+
+  - it: fails when service.headless is set with a non-ClusterIP type
+    template: storegateway/service.yaml
+    set:
+      storegateway.enabled: true
+      storegateway.service.headless: true
+      storegateway.service.type: NodePort
+    asserts:
+      - failedTemplate:
+          errorMessage: "storegateway.service.headless requires storegateway.service.type ClusterIP, got NodePort"
+
+  - it: keeps the sharded services unchanged when service.headless is true
+    template: storegateway/service.yaml
+    set:
+      storegateway.enabled: true
+      storegateway.service.headless: true
+      storegateway.sharded.enabled: true
+      storegateway.sharded.hashPartitioning.shards: 2
+    asserts:
+      - hasDocuments:
+          count: 3
+      - equal:
+          path: spec.clusterIP
+          value: None
+        documentIndex: 0
+      - notExists:
+          path: spec.clusterIP
+        documentIndex: 1
+
   # -- Sharding: PDB and HPA --------------------------------------------
 
   - it: renders one PDB per shard with a shard-scoped selector
