@@ -19,6 +19,37 @@
           "additionalProperties": true,
           "description": "Bucketweb deployment — read-only browser for object store blocks.",
           "properties": {
+            "autoGomemlimit": {
+              "additionalProperties": false,
+              "description": "Automatic GOMEMLIMIT for this component. Overrides `global.autoGomemlimit`.",
+              "properties": {
+                "enabled": {
+                  "default": null,
+                  "description": "Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`.",
+                  "title": "enabled",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "ratio": {
+                  "default": "",
+                  "description": "Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`.",
+                  "title": "ratio",
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "required": [],
+              "title": "autoGomemlimit",
+              "type": "object"
+            },
             "affinity": {
               "additionalProperties": true,
               "description": "Affinity rules for Bucketweb pod scheduling.",
@@ -927,6 +958,37 @@
       "additionalProperties": true,
       "description": "Bucket Replicate component — copies blocks from the object store into a second one (`thanos tools bucket replicate`), for disaster-recovery copies or migrations between providers. Runs continuously.",
       "properties": {
+        "autoGomemlimit": {
+          "additionalProperties": false,
+          "description": "Automatic GOMEMLIMIT for this component. Overrides `global.autoGomemlimit`.",
+          "properties": {
+            "enabled": {
+              "default": null,
+              "description": "Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`.",
+              "title": "enabled",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "ratio": {
+              "default": "",
+              "description": "Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`.",
+              "title": "ratio",
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "required": [],
+          "title": "autoGomemlimit",
+          "type": "object"
+        },
         "affinity": {
           "additionalProperties": true,
           "description": "Affinity rules. Falls back to `global.affinity`.",
@@ -1359,6 +1421,37 @@
       "additionalProperties": true,
       "description": "======================================================================\nCompactor component\nCompacts, downsamples and deduplicates blocks in the object store.\nMust run as a singleton — do not set replicaCount above 1.\n======================================================================\nCompactor component — compacts and downsamples blocks. Must run as a singleton.",
       "properties": {
+        "autoGomemlimit": {
+          "additionalProperties": false,
+          "description": "Automatic GOMEMLIMIT for this component. Overrides `global.autoGomemlimit`.",
+          "properties": {
+            "enabled": {
+              "default": null,
+              "description": "Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`.",
+              "title": "enabled",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "ratio": {
+              "default": "",
+              "description": "Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`.",
+              "title": "ratio",
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "required": [],
+          "title": "autoGomemlimit",
+          "type": "object"
+        },
         "affinity": {
           "additionalProperties": true,
           "description": "Affinity rules for Compactor pod scheduling.",
@@ -2512,6 +2605,36 @@
       "additionalProperties": true,
       "description": "======================================================================\nGlobal settings\nApplied as sensible defaults to all components.\nEach component can override with its own section if needed.\n======================================================================\nGlobal defaults applied to every Thanos component. Individual components can override any of these.",
       "properties": {
+        "autoGomemlimit": {
+          "additionalProperties": false,
+          "description": "Automatic GOMEMLIMIT, inherited by every component (`<component>.autoGomemlimit` overrides it).",
+          "properties": {
+            "enabled": {
+              "default": false,
+              "description": "Pass `--enable-auto-gomemlimit` to every Thanos container.",
+              "required": [],
+              "title": "enabled",
+              "type": "boolean"
+            },
+            "ratio": {
+              "default": "",
+              "description": "Value of `--auto-gomemlimit.ratio` (fraction of the memory limit, Thanos default 0.9). Empty keeps the Thanos default.",
+              "required": [],
+              "title": "ratio",
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "required": [],
+          "title": "autoGomemlimit",
+          "type": "object"
+        },
         "affinity": {
           "additionalProperties": true,
           "description": "Affinity rules applied to every pod by default.",
@@ -3233,6 +3356,37 @@
       "additionalProperties": true,
       "description": "======================================================================\nQuery component\nFan-out query engine that queries multiple Store API endpoints\nand deduplicates results. This is the Prometheus-compatible entrypoint.\n======================================================================\nQuery component — fan-out PromQL engine that deduplicates results across stores.",
       "properties": {
+        "autoGomemlimit": {
+          "additionalProperties": false,
+          "description": "Automatic GOMEMLIMIT for this component. Overrides `global.autoGomemlimit`.",
+          "properties": {
+            "enabled": {
+              "default": null,
+              "description": "Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`.",
+              "title": "enabled",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "ratio": {
+              "default": "",
+              "description": "Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`.",
+              "title": "ratio",
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "required": [],
+          "title": "autoGomemlimit",
+          "type": "object"
+        },
         "affinity": {
           "additionalProperties": true,
           "description": "Affinity rules for Query pod scheduling.",
@@ -4516,6 +4670,37 @@
       "additionalProperties": true,
       "description": "======================================================================\nQuery Frontend component\nOptional caching and query-splitting layer in front of Query.\nReduces load for repeated or heavy long-range queries.\n======================================================================\nQuery Frontend component — optional caching and query-splitting layer in front of Query.",
       "properties": {
+        "autoGomemlimit": {
+          "additionalProperties": false,
+          "description": "Automatic GOMEMLIMIT for this component. Overrides `global.autoGomemlimit`.",
+          "properties": {
+            "enabled": {
+              "default": null,
+              "description": "Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`.",
+              "title": "enabled",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "ratio": {
+              "default": "",
+              "description": "Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`.",
+              "title": "ratio",
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "required": [],
+          "title": "autoGomemlimit",
+          "type": "object"
+        },
         "affinity": {
           "additionalProperties": true,
           "description": "Affinity rules for Query Frontend pod scheduling.",
@@ -5417,6 +5602,37 @@
       "additionalProperties": true,
       "description": "======================================================================\nReceive component\nRemote-write endpoint that accepts Prometheus remote_write traffic,\nstores samples in a local TSDB WAL, and ships blocks to the object store.\nSupports sharded (hashring) topologies for high-throughput ingestion.\n======================================================================\nReceive component — remote-write ingestion endpoint that ships blocks to the object store.",
       "properties": {
+        "autoGomemlimit": {
+          "additionalProperties": false,
+          "description": "Automatic GOMEMLIMIT for this component. Overrides `global.autoGomemlimit`.",
+          "properties": {
+            "enabled": {
+              "default": null,
+              "description": "Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`.",
+              "title": "enabled",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "ratio": {
+              "default": "",
+              "description": "Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`.",
+              "title": "ratio",
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "required": [],
+          "title": "autoGomemlimit",
+          "type": "object"
+        },
         "affinity": {
           "additionalProperties": true,
           "description": "Affinity rules for Receive pod scheduling.",
@@ -5731,6 +5947,37 @@
           "default": {},
           "description": "Ingester StatefulSet config. Required (and must mirror the top-level `receive.*` shape) when `receive.mode` is `split`; ignored in `standalone` mode.",
           "properties": {
+            "autoGomemlimit": {
+              "additionalProperties": false,
+              "description": "Automatic GOMEMLIMIT for this component. Overrides `global.autoGomemlimit`.",
+              "properties": {
+                "enabled": {
+                  "default": null,
+                  "description": "Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`.",
+                  "title": "enabled",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "ratio": {
+                  "default": "",
+                  "description": "Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`.",
+                  "title": "ratio",
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "required": [],
+              "title": "autoGomemlimit",
+              "type": "object"
+            },
             "persistence": {
               "additionalProperties": true,
               "description": "PersistentVolumeClaim configuration for the Ingester TSDB WAL.",
@@ -7134,6 +7381,37 @@
       "additionalProperties": true,
       "description": "======================================================================\nRuler component\nEvaluates alerting and recording rules by querying the Query component\nand sends alerts to Alertmanager, mirroring Prometheus rule evaluation.\n======================================================================\nRuler component — evaluates alerting and recording rules against the Query component.",
       "properties": {
+        "autoGomemlimit": {
+          "additionalProperties": false,
+          "description": "Automatic GOMEMLIMIT for this component. Overrides `global.autoGomemlimit`.",
+          "properties": {
+            "enabled": {
+              "default": null,
+              "description": "Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`.",
+              "title": "enabled",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "ratio": {
+              "default": "",
+              "description": "Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`.",
+              "title": "ratio",
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "required": [],
+          "title": "autoGomemlimit",
+          "type": "object"
+        },
         "affinity": {
           "additionalProperties": true,
           "description": "Affinity rules for Ruler pod scheduling.",
@@ -8374,6 +8652,37 @@
       "additionalProperties": true,
       "description": "======================================================================\nStore Gateway component\nExposes historical blocks from the object store via the Store API.\nQuery routes requests for data older than the local Receive retention\nto this component.\n======================================================================\nStore Gateway component — serves historical blocks from the object store over the Store API.",
       "properties": {
+        "autoGomemlimit": {
+          "additionalProperties": false,
+          "description": "Automatic GOMEMLIMIT for this component. Overrides `global.autoGomemlimit`.",
+          "properties": {
+            "enabled": {
+              "default": null,
+              "description": "Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`.",
+              "title": "enabled",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "ratio": {
+              "default": "",
+              "description": "Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`.",
+              "title": "ratio",
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "required": [],
+          "title": "autoGomemlimit",
+          "type": "object"
+        },
         "affinity": {
           "additionalProperties": true,
           "description": "Affinity rules for Store Gateway pod scheduling.",

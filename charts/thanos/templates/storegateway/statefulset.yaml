@@ -81,6 +81,9 @@ spec:
               --selector.relabel-config=
               {{- toYaml . | nindent 14 }}
           {{- end }}
+          {{- range (include "thanos.autoGomemlimitArgs" (dict "root" $ "cfg" $.Values.storegateway) | fromYamlArray) }}
+            - {{ . | quote }}
+          {{- end }}
           {{- range $.Values.storegateway.extraArgs }}
             - {{ . | quote }}
           {{- end }}

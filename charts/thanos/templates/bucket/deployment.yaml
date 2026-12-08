@@ -49,6 +49,9 @@ spec:
             - web
             - --http-address=0.0.0.0:{{ .Values.bucket.bucketweb.service.port }}
             - --objstore.config-file=/etc/thanos/objstore.yml
+          {{- range (include "thanos.autoGomemlimitArgs" (dict "root" $ "cfg" .Values.bucket.bucketweb) | fromYamlArray) }}
+            - {{ . | quote }}
+          {{- end }}
           {{- range .Values.bucket.bucketweb.extraArgs }}
             - {{ . | quote }}
           {{- end }}

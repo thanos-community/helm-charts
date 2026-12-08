@@ -1,6 +1,6 @@
 # Thanos Helm Chart
 
-![Version: 0.54.1](https://img.shields.io/badge/Version-0.54.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.42.5](https://img.shields.io/badge/AppVersion-v0.42.5-informational?style=flat-square)
+![Version: 0.55.0](https://img.shields.io/badge/Version-0.55.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.42.5](https://img.shields.io/badge/AppVersion-v0.42.5-informational?style=flat-square)
 
 <p align="center"><img src="../../docs/imgs/thanos_logo_full.svg" alt="Thanos Logo" width="300"/></p>
 
@@ -817,6 +817,8 @@ The table below documents all available values. Top-level keys group settings by
 |-----|------|---------|-------------|
 | bucket.bucketweb.affinity | object | {} | Affinity rules for Bucketweb pod scheduling. |
 | bucket.bucketweb.annotations | object | {} | Extra annotations applied to Bucketweb resources. |
+| bucket.bucketweb.autoGomemlimit.enabled | bool | nil | Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`. |
+| bucket.bucketweb.autoGomemlimit.ratio | string | `""` | Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`. |
 | bucket.bucketweb.autoscaling.enabled | bool | `false` | Enable HorizontalPodAutoscaler for Bucketweb. |
 | bucket.bucketweb.autoscaling.maxReplicas | int | `3` | Maximum number of Bucketweb replicas. |
 | bucket.bucketweb.autoscaling.minReplicas | int | `1` | Minimum number of Bucketweb replicas. |
@@ -903,6 +905,8 @@ The table below documents all available values. Top-level keys group settings by
 | bucket.enabled | bool | `true` | Enable the bucket group. Must be true for the objstore Secret to be created when global.objstore.createSecret is true. |
 | bucketReplicate.affinity | object | {} | Affinity rules. Falls back to `global.affinity`. |
 | bucketReplicate.annotations | object | {} | Extra annotations for the Deployment. |
+| bucketReplicate.autoGomemlimit.enabled | bool | nil | Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`. |
+| bucketReplicate.autoGomemlimit.ratio | string | `""` | Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`. |
 | bucketReplicate.compaction.levels | list | [] | Explicit compaction levels to replicate. Overrides `min` and `max`. |
 | bucketReplicate.compaction.max | string | `null` | Highest compaction level to replicate. Null leaves the Thanos default. |
 | bucketReplicate.compaction.min | string | `null` | Lowest compaction level to replicate. Null leaves the Thanos default. |
@@ -979,6 +983,8 @@ The table below documents all available values. Top-level keys group settings by
 | bucketReplicate.topologySpreadConstraints | list | [] | Topology spread constraints. Falls back to `global.topologySpreadConstraints`. |
 | compactor.affinity | object | {} | Affinity rules for Compactor pod scheduling. |
 | compactor.annotations | object | {} | Extra annotations applied to Compactor resources. |
+| compactor.autoGomemlimit.enabled | bool | nil | Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`. |
+| compactor.autoGomemlimit.ratio | string | `""` | Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`. |
 | compactor.containerSecurityContext | object | {} | Container security context for the Compactor. Overrides global.containerSecurityContext. |
 | compactor.cronJob.activeDeadlineSeconds | string | null | Maximum duration of one run in seconds. Unset when null. |
 | compactor.cronJob.backoffLimit | int | `0` | Job retries before it is marked failed. With the default `0`, the first container failure fails the Job and the next attempt waits for the next schedule: no retry in between. |
@@ -1088,6 +1094,8 @@ The table below documents all available values. Top-level keys group settings by
 | compactor.vpa.updateMode | string | `"Auto"` | VPA update mode for the Compactor. One of Auto, Off, or Initial. |
 | fullnameOverride | string | `""` | Fully override the generated resource name (`thanos.fullname`). Empty uses `<release>-<chart>`. |
 | global.affinity | object | {} | Affinity rules applied to every pod by default. |
+| global.autoGomemlimit.enabled | bool | `false` | Pass `--enable-auto-gomemlimit` to every Thanos container. |
+| global.autoGomemlimit.ratio | string | `""` | Value of `--auto-gomemlimit.ratio` (fraction of the memory limit, Thanos default 0.9). Empty keeps the Thanos default. |
 | global.clusterDomain | string | `"cluster.local"` | Cluster DNS domain, used when constructing in-cluster endpoints. |
 | global.commonLabels | object | {} | Extra labels merged into every Kubernetes resource created by this chart. |
 | global.containerSecurityContext.allowPrivilegeEscalation | bool | `false` | Prevent privilege escalation inside the container. |
@@ -1190,6 +1198,8 @@ The table below documents all available values. Top-level keys group settings by
 | namespaceOverride | string | `""` | Namespace to deploy all chart resources into. Empty uses the release namespace (`.Release.Namespace`). |
 | query.affinity | object | {} | Affinity rules for Query pod scheduling. |
 | query.annotations | object | {} | Extra annotations applied to Query resources. |
+| query.autoGomemlimit.enabled | bool | nil | Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`. |
+| query.autoGomemlimit.ratio | string | `""` | Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`. |
 | query.autoscaling.enabled | bool | `false` | Enable HorizontalPodAutoscaler for the Query component. |
 | query.autoscaling.maxReplicas | int | `5` | Maximum number of Query replicas. |
 | query.autoscaling.minReplicas | int | `2` | Minimum number of Query replicas. |
@@ -1305,6 +1315,8 @@ The table below documents all available values. Top-level keys group settings by
 | query.topologySpreadConstraints | list | [] | Topology spread constraints for Query pods. |
 | queryFrontend.affinity | object | {} | Affinity rules for Query Frontend pod scheduling. |
 | queryFrontend.annotations | object | {} | Extra annotations applied to Query Frontend resources. |
+| queryFrontend.autoGomemlimit.enabled | bool | nil | Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`. |
+| queryFrontend.autoGomemlimit.ratio | string | `""` | Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`. |
 | queryFrontend.autoscaling.enabled | bool | `false` | Enable HorizontalPodAutoscaler for Query Frontend. |
 | queryFrontend.autoscaling.maxReplicas | int | `5` | Maximum number of Query Frontend replicas. |
 | queryFrontend.autoscaling.minReplicas | int | `2` | Minimum number of Query Frontend replicas. |
@@ -1391,6 +1403,8 @@ The table below documents all available values. Top-level keys group settings by
 | queryFrontend.topologySpreadConstraints | list | [] | Topology spread constraints for Query Frontend pods. |
 | receive.affinity | object | {} | Affinity rules for Receive pod scheduling. |
 | receive.annotations | object | {} | Extra annotations applied to Receive resources. |
+| receive.autoGomemlimit.enabled | bool | nil | Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`. |
+| receive.autoGomemlimit.ratio | string | `""` | Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`. |
 | receive.containerSecurityContext | object | {} | Container security context for Receive. Overrides global.containerSecurityContext. |
 | receive.dnsConfig | object | {} | DNS configuration for Receive pods. Overrides global.dnsConfig. |
 | receive.enabled | bool | `true` | Enable the Receive StatefulSet. |
@@ -1424,6 +1438,8 @@ The table below documents all available values. Top-level keys group settings by
 | receive.httpRoute.parentRefs | list | [] | Gateway parentRefs for the Receive HTTPRoute. |
 | receive.httpRoute.timeouts | object | {} | Timeouts for the Receive HTTPRoute rule (Gateway API HTTPRouteTimeouts). |
 | receive.ingester | object | see `receive.ingester.persistence.*` below | Ingester StatefulSet config. Required when `receive.mode` is `split`; ignored in `standalone` mode. Only `persistence` is defaulted by the chart. |
+| receive.ingester.autoGomemlimit.enabled | bool | nil | Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`. |
+| receive.ingester.autoGomemlimit.ratio | string | `""` | Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`. |
 | receive.ingester.hostUsers | bool | nil | Configure hostUsers for ingester. Overrides global.hostUsers. |
 | receive.ingester.persistence.enabled | bool | `true` | Enable a PersistentVolumeClaim for the Ingester TSDB WAL. |
 | receive.ingester.persistence.existingClaim | string | `""` | Use an existing PersistentVolumeClaim. When set, no volumeClaimTemplate is created and the named PVC is mounted directly. Takes precedence over size, storageClass and accessModes. |
@@ -1502,6 +1518,8 @@ The table below documents all available values. Top-level keys group settings by
 | receive.resources | object | {} | Resource requests and limits for the Receive container. |
 | receive.router.affinity | object | {} | Affinity rules for Router pod scheduling. Falls back to receive.affinity. |
 | receive.router.annotations | object | {} | Extra annotations applied to Router resources. |
+| receive.router.autoGomemlimit.enabled | bool | nil | Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`. |
+| receive.router.autoGomemlimit.ratio | string | `""` | Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`. |
 | receive.router.containerSecurityContext | object | {} | Container security context for the Router container. Falls back to receive.containerSecurityContext, then global.containerSecurityContext. |
 | receive.router.dnsConfig | object | {} | DNS configuration for Router pods. Falls back to receive.dnsConfig. |
 | receive.router.extraArgs | list | [] | Additional CLI arguments appended to the `thanos receive` command for the Router. |
@@ -1633,6 +1651,8 @@ The table below documents all available values. Top-level keys group settings by
 | ruler.alertQueryUrl | string | `""` | URL used in rule alert annotations to link back to a Thanos query UI. |
 | ruler.alertmanagers.config | string | `"alertmanagers:\n  - static_configs:\n      - alertmanager.monitoring.svc.cluster.local:9093\n    scheme: http\n    api_version: v2\n"` |  |
 | ruler.annotations | object | {} | Extra annotations applied to Ruler resources. |
+| ruler.autoGomemlimit.enabled | bool | nil | Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`. |
+| ruler.autoGomemlimit.ratio | string | `""` | Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`. |
 | ruler.autoImportPrometheusRules.enabled | bool | `true` | Enable automatic import of PrometheusRule CRDs from the cluster into the Ruler. Requires kube-prometheus-stack (or any Prometheus Operator deployment) to be present in the cluster. |
 | ruler.autoImportPrometheusRules.labelSelector | object | {} | Label selector used to filter which PrometheusRule CRDs are imported. Empty selector imports all PrometheusRule resources visible to the sidecar. |
 | ruler.autoImportPrometheusRules.sidecar.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy for the kubectl sidecar. |
@@ -1745,6 +1765,8 @@ The table below documents all available values. Top-level keys group settings by
 | rustfs.secret.allowInsecureDefaults | bool | `true` | Opt into the well-known default rustfs credentials. Dev/CI only. |
 | storegateway.affinity | object | {} | Affinity rules for Store Gateway pod scheduling. |
 | storegateway.annotations | object | {} | Extra annotations applied to Store Gateway resources. |
+| storegateway.autoGomemlimit.enabled | bool | nil | Pass `--enable-auto-gomemlimit`. Null inherits `global.autoGomemlimit.enabled`. |
+| storegateway.autoGomemlimit.ratio | string | `""` | Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`. |
 | storegateway.autoscaling.enabled | bool | `false` | Enable HorizontalPodAutoscaler for the Store Gateway. |
 | storegateway.autoscaling.maxReplicas | int | `6` | Maximum number of Store Gateway replicas. |
 | storegateway.autoscaling.minReplicas | int | `2` | Minimum number of Store Gateway replicas. |

@@ -1300,3 +1300,27 @@ An empty map renders as the empty string.
 PrometheusRule helpers live in templates/prometheusrule/_helpers.tpl
 to keep this global file focused on cross-cutting chart utilities.
 */ -}}
+
+{{- /*
+Arguments enabling Go's automatic GOMEMLIMIT (--enable-auto-gomemlimit and
+--auto-gomemlimit.ratio), returned as a YAML list ([] when disabled).
+`<component>.autoGomemlimit` overrides `global.autoGomemlimit`: a null
+`enabled` or an empty `ratio` inherits the global value.
+Usage: {{ include "thanos.autoGomemlimitArgs" (dict "root" $ "cfg" .Values.query) | fromYamlArray }}
+*/ -}}
+{{- define "thanos.autoGomemlimitArgs" -}}
+{{- $g := .root.Values.global.autoGomemlimit | default dict -}}
+{{- $c := (.cfg | default dict).autoGomemlimit | default dict -}}
+{{- $enabled := $g.enabled -}}
+{{- if not (kindIs "invalid" $c.enabled) -}}
+{{- $enabled = $c.enabled -}}
+{{- end -}}
+{{- $args := list -}}
+{{- if $enabled -}}
+{{- $args = append $args "--enable-auto-gomemlimit" -}}
+{{- with ($c.ratio | default $g.ratio) -}}
+{{- $args = append $args (printf "--auto-gomemlimit.ratio=%v" .) -}}
+{{- end -}}
+{{- end -}}
+{{- toYaml $args -}}
+{{- end -}}

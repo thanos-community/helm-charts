@@ -49,6 +49,9 @@ spec:
           {{- if .Values.queryFrontend.cacheConfig }}
             - --query-range.response-cache-config-file=/etc/thanos/cache.yaml
           {{- end }}
+          {{- range (include "thanos.autoGomemlimitArgs" (dict "root" $ "cfg" .Values.queryFrontend) | fromYamlArray) }}
+            - {{ . | quote }}
+          {{- end }}
           {{- range .Values.queryFrontend.extraArgs }}
             - {{ . | quote }}
           {{- end }}
