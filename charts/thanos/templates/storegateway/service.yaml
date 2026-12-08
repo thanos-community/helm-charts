@@ -17,6 +17,7 @@ metadata:
     {{- end }}
 spec:
   type: {{ .Values.storegateway.service.type }}
+  {{- include "thanos.serviceTrafficFields" .Values.storegateway.service }}
   {{- if eq (include "thanos.storegateway.sharded" .) "true" }}
   # Headless so that the Query DNS-SRV discovery (dnssrv+_grpc._tcp) resolves
   # every shard pod individually and fans out across all shards.

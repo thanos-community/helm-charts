@@ -821,6 +821,31 @@ or from the top-level `receive.*` fields in standalone mode (see
 {{- include "thanos.compName" (list . "receive-router") -}}
 {{- end -}}
 
+{{- /*
+Traffic fields of a component Service, rendered at the `spec` level right after
+`type`. Takes the component's `service` values. Each field is rendered only for
+the Service types Kubernetes accepts it on, so a ClusterIP Service stays
+unchanged whatever is set.
+Usage:
+  type: {{ .Values.query.service.type }}
+  {{- include "thanos.serviceTrafficFields" .Values.query.service }}
+*/ -}}
+{{- define "thanos.serviceTrafficFields" -}}
+{{- $type := .type | default "ClusterIP" -}}
+{{- if and .externalTrafficPolicy (has $type (list "NodePort" "LoadBalancer")) }}
+  externalTrafficPolicy: {{ .externalTrafficPolicy }}
+{{- end }}
+{{- if eq $type "LoadBalancer" }}
+{{- with .loadBalancerClass }}
+  loadBalancerClass: {{ . }}
+{{- end }}
+{{- with .loadBalancerSourceRanges }}
+  loadBalancerSourceRanges:
+    {{- toYaml . | nindent 4 }}
+{{- end }}
+{{- end }}
+{{- end -}}
+
 {{- /* ============================== */ -}}
 {{- /* Receive headless service name  */ -}}
 {{- /* Returns                        */ -}}

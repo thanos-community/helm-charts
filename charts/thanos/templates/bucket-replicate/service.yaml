@@ -18,6 +18,7 @@ metadata:
     {{- end }}
 spec:
   type: {{ .Values.bucketReplicate.service.type }}
+  {{- include "thanos.serviceTrafficFields" .Values.bucketReplicate.service }}
   ports:
     - name: http
       port: {{ .Values.bucketReplicate.service.port }}
