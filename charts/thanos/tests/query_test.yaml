@@ -97,6 +97,21 @@ tests:
           path: spec.template.spec.containers[0].args
           content: --selector-label=k8s_cluster_name="prod-1"
 
+  - it: keeps selector label values with YAML special characters intact
+    template: query/deployment.yaml
+    set:
+      query.enabled: true
+      query.selectorLabels:
+        a: "x: y"
+        b: "p #q"
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: '--selector-label=a="x: y"'
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: '--selector-label=b="p #q"'
+
   - it: renders no selector label by default
     template: query/deployment.yaml
     set:
