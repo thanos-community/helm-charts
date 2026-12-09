@@ -1699,6 +1699,15 @@ query:
     - receive_replica
     - ruler_replica
 
+  # -- Labels this Query advertises on its Info endpoint, one `--selector-label`
+  # flag per entry. A Query that fans out to this one skips it for queries whose
+  # matchers exclude these values. Set them only when every series behind this
+  # Query carries them, or the extra series are hidden from those queries.
+  # @default -- {}
+  selectorLabels: {}
+  # selectorLabels:
+  #   dc: europe-west4-1
+
   # Additional CLI arguments appended to the `thanos query` command.
   extraArgs:
     - --log.level=info

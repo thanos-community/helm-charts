@@ -77,6 +77,9 @@ spec:
           {{- range .Values.query.replicaLabels }}
             - --query.replica-label={{ . }}
           {{- end }}
+          {{- range $name, $value := .Values.query.selectorLabels }}
+            - {{ printf "--selector-label=%s=%s" $name ($value | quote) | quote }}
+          {{- end }}
           {{- range .Values.query.extraArgs }}
             - {{ . | quote }}
           {{- end }}
