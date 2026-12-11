@@ -1,6 +1,6 @@
 # Thanos Helm Chart
 
-![Version: 0.54.1](https://img.shields.io/badge/Version-0.54.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.42.5](https://img.shields.io/badge/AppVersion-v0.42.5-informational?style=flat-square)
+![Version: 0.55.0](https://img.shields.io/badge/Version-0.55.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.42.5](https://img.shields.io/badge/AppVersion-v0.42.5-informational?style=flat-square)
 
 <p align="center"><img src="../../docs/imgs/thanos_logo_full.svg" alt="Thanos Logo" width="300"/></p>
 
@@ -815,6 +815,7 @@ The table below documents all available values. Top-level keys group settings by
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
+| bucket.bucketweb.adminOperations | bool | true | Enable admin operations in Bucketweb. Admin operations allow marking blocks for deletion and marking blocks as non-compactable directly from the UI. When set to false, passes `--disable-admin-operations` to the Bucketweb tool. |
 | bucket.bucketweb.affinity | object | {} | Affinity rules for Bucketweb pod scheduling. |
 | bucket.bucketweb.annotations | object | {} | Extra annotations applied to Bucketweb resources. |
 | bucket.bucketweb.autoscaling.enabled | bool | `false` | Enable HorizontalPodAutoscaler for Bucketweb. |
