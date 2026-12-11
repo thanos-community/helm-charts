@@ -49,6 +49,9 @@ spec:
             - web
             - --http-address=0.0.0.0:{{ .Values.bucket.bucketweb.service.port }}
             - --objstore.config-file=/etc/thanos/objstore.yml
+          {{- if not .Values.bucket.bucketweb.adminOperations }}
+            - --disable-admin-operations
+          {{- end }}
           {{- range .Values.bucket.bucketweb.extraArgs }}
             - {{ . | quote }}
           {{- end }}
