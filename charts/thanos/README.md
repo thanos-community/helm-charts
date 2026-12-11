@@ -815,6 +815,7 @@ The table below documents all available values. Top-level keys group settings by
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
+| bucket.bucketweb.adminOperations | bool | true | Enable admin operations in Bucketweb. Admin operations allow marking blocks for deletion and marking blocks as non-compactable directly from the UI. When set to false, passes `--disable-admin-operations` to the Bucketweb tool. |
 | bucket.bucketweb.affinity | object | {} | Affinity rules for Bucketweb pod scheduling. |
 | bucket.bucketweb.annotations | object | {} | Extra annotations applied to Bucketweb resources. |
 | bucket.bucketweb.autoscaling.enabled | bool | `false` | Enable HorizontalPodAutoscaler for Bucketweb. |
