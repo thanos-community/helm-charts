@@ -4124,7 +4124,7 @@ ruler:
     # -- (string) Value of `--auto-gomemlimit.ratio`. Empty inherits `global.autoGomemlimit.ratio`.
     ratio: ""
 
-  # -- Additional CLI arguments appended to the `thanos rule` command. Items are rendered through `tpl`.
+  # -- Additional CLI arguments appended to the `thanos rule` command. Items are rendered through `tpl`, except `--alert.query-template`, which is evaluated by Thanos.
   # @default -- []
   extraArgs: []
 

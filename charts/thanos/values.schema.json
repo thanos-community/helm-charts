@@ -7816,7 +7816,7 @@
           "type": "boolean"
         },
         "extraArgs": {
-          "description": "Additional CLI arguments appended to the `thanos rule` command. Items are rendered through `tpl`.",
+          "description": "Additional CLI arguments appended to the `thanos rule` command. Items are rendered through `tpl`, except `--alert.query-template`, which is evaluated by Thanos.",
           "items": {
             "required": []
           },

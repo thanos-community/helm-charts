@@ -1697,7 +1697,7 @@ The table below documents all available values. Top-level keys group settings by
 | ruler.containerSecurityContext | object | {} | Container security context for Ruler. Overrides global.containerSecurityContext. |
 | ruler.dnsConfig | object | {} | DNS configuration for Ruler pods. Overrides global.dnsConfig. |
 | ruler.enabled | bool | `false` | Enable the Ruler StatefulSet. |
-| ruler.extraArgs | list | [] | Additional CLI arguments appended to the `thanos rule` command. Items are rendered through `tpl`. |
+| ruler.extraArgs | list | [] | Additional CLI arguments appended to the `thanos rule` command. Items are rendered through `tpl`, except `--alert.query-template`, which is evaluated by Thanos. |
 | ruler.extraContainers | list | [] | Extra sidecar containers for Ruler pods. |
 | ruler.extraEnv | list | [] | Extra environment variables injected into the Ruler container. |
 | ruler.extraEnvFrom | list | [] | Extra environment variable sources for the Ruler container. |
