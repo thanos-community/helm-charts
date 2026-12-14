@@ -19,6 +19,13 @@
           "additionalProperties": true,
           "description": "Bucketweb deployment — read-only browser for object store blocks.",
           "properties": {
+            "adminOperations": {
+              "default": false,
+              "description": "Enable admin operations in the Bucketweb UI.",
+              "required": [],
+              "title": "adminOperations",
+              "type": "boolean"
+            },
             "affinity": {
               "additionalProperties": true,
               "description": "Affinity rules for Bucketweb pod scheduling.",
