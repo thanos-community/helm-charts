@@ -2288,6 +2288,8 @@ storegateway:
     # by Query's autogen endpoints or by a Query outside this release) resolves
     # every replica instead of the single cluster IP. Requires `type: ClusterIP`;
     # node ports are then ignored. Sharded mode is always headless.
+    # `spec.clusterIP` is immutable: switching an existing release to or from
+    # headless requires deleting the Service so that it is recreated.
     headless: false
     # -- gRPC Store API port exposed by the Store Gateway Service.
     grpcPort: 10901
