@@ -89,7 +89,13 @@ spec:
             - {{ . | quote }}
           {{- end }}
           {{- range .Values.ruler.extraArgs }}
-            - {{ tpl (toString .) $ | quote }}
+          {{- $arg := toString . }}
+          {{- /* Thanos evaluates this flag's template when building alert links. */}}
+          {{- if hasPrefix "--alert.query-template=" $arg }}
+            - {{ $arg | quote }}
+          {{- else }}
+            - {{ tpl $arg $ | quote }}
+          {{- end }}
           {{- end }}
           {{- include "thanos.podEnvBlock" (dict "Values" .Values "component" "ruler") | nindent 10 }}
           ports:
