@@ -94,6 +94,38 @@ tests:
           path: spec.template.spec.containers[0].args
           content: "--log.level=debug"
 
+  - it: disables admin operations when adminOperations is false
+    template: bucket/deployment.yaml
+    set:
+      bucket.enabled: true
+      bucket.bucketweb.enabled: true
+      bucket.bucketweb.adminOperations: false
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --disable-admin-operations
+
+  - it: does not disable admin operations when adminOperations is true
+    template: bucket/deployment.yaml
+    set:
+      bucket.enabled: true
+      bucket.bucketweb.enabled: true
+      bucket.bucketweb.adminOperations: true
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: --disable-admin-operations
+
+  - it: does not disable admin operations by default
+    template: bucket/deployment.yaml
+    set:
+      bucket.enabled: true
+      bucket.bucketweb.enabled: true
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: --disable-admin-operations
+
   # -- Annotations and labels -----------------------------------------
 
   - it: applies component annotations

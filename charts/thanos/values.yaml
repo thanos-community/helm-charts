@@ -473,6 +473,13 @@ bucket:
     # -- Enable the Bucketweb deployment (read-only object store browser).
     enabled: false
 
+    # -- Enable admin operations in Bucketweb. Admin operations allow marking
+    # blocks for deletion and marking blocks as non-compactable directly from
+    # the UI. When set to false, passes `--disable-admin-operations` to the
+    # Bucketweb tool.
+    # @default -- true
+    adminOperations: true
+
     # -- Number of Bucketweb pod replicas. Ignored when `bucket.bucketweb.autoscaling.enabled`
     # is true, because the HorizontalPodAutoscaler then owns the replica count.
     replicaCount: 1
