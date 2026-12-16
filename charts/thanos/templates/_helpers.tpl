@@ -87,6 +87,14 @@ app.kubernetes.io/part-of: thanos
 {{- end }}
 {{- end }}
 
+{{- define "thanos.serviceMonitorAnnotations" -}}
+{{- $root := .root -}}
+{{- $resourceAnnotations := include "thanos.annotations" (dict "Values" $root.Values "component" .component) | fromYaml | default dict -}}
+{{- $globalAnnotations := $root.Values.global.serviceMonitor.annotations | default dict -}}
+{{- $componentAnnotations := .componentAnnotations | default dict -}}
+{{- merge (deepCopy $componentAnnotations) $globalAnnotations $resourceAnnotations | toYaml -}}
+{{- end }}
+
 {{- /*
 Set a pod-level hostUsers parameter with component → (optional parent) → global fallback.
 Usage:

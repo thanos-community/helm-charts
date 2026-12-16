@@ -1,6 +1,7 @@
 {{- $cfg := include "thanos.receive.cfg" . | fromYaml -}}
 {{- if and .Values.receive.enabled (or $cfg.serviceMonitor.enabled .Values.global.serviceMonitor.enabled) }}
 {{- $sm := $cfg.serviceMonitor -}}
+{{- $serviceMonitorAnnotations := include "thanos.serviceMonitorAnnotations" (dict "root" $ "component" "receive" "componentAnnotations" $sm.annotations) | fromYaml | default dict -}}
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
@@ -12,7 +13,7 @@ metadata:
     {{- if .Values.global.serviceMonitor.labels }}{{ toYaml .Values.global.serviceMonitor.labels | nindent 4 }}{{- end }}
     {{- if $sm.labels }}{{ toYaml $sm.labels | nindent 4 }}{{- end }}
   annotations:
-    {{- include "thanos.annotations" (dict "Values" .Values "component" "receive") | nindent 4 }}
+    {{- with $serviceMonitorAnnotations }}{{ toYaml . | nindent 4 }}{{- end }}
 spec:
   namespaceSelector:
     matchNames:
