@@ -1,5 +1,6 @@
 {{- if and .Values.receive.enabled (eq (include "thanos.receive.isSplit" .) "true") (or .Values.receive.router.serviceMonitor.enabled .Values.global.serviceMonitor.enabled) }}
 {{- $sm := .Values.receive.router.serviceMonitor -}}
+{{- $serviceMonitorAnnotations := include "thanos.serviceMonitorAnnotations" (dict "root" $ "component" "router" "componentAnnotations" $sm.annotations) | fromYaml | default dict -}}
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
@@ -11,7 +12,7 @@ metadata:
     {{- if .Values.global.serviceMonitor.labels }}{{ toYaml .Values.global.serviceMonitor.labels | nindent 4 }}{{- end }}
     {{- if $sm.labels }}{{ toYaml $sm.labels | nindent 4 }}{{- end }}
   annotations:
-    {{- include "thanos.annotations" (dict "Values" .Values "component" "router" "parent" "receive") | nindent 4 }}
+    {{- with $serviceMonitorAnnotations }}{{ toYaml . | nindent 4 }}{{- end }}
 spec:
   namespaceSelector:
     matchNames:

@@ -2,7 +2,7 @@ apiVersion: v2
 name: thanos
 description: A helm chart to setup Thanos on Kubernetes, a highly available Prometheus setup with long term storage capabilities.
 type: application
-version: 0.55.0
+version: 0.55.1
 appVersion: "v0.42.5"
 keywords:
   - thanos
@@ -59,6 +59,8 @@ annotations:
       description: app.kubernetes.io/component on the metadata of every workload, PodDisruptionBudget, ConfigMap, Ingress, HorizontalPodAutoscaler and VerticalPodAutoscaler, so 'kubectl get ... -l app.kubernetes.io/component=<component>' now selects them
     - kind: fixed
       description: The Receive ServiceMonitor no longer scrapes every Receive pod twice. It matched both the ClusterIP Service and the headless Service, since both carried app.kubernetes.io/component; the headless Service now omits that label, as the per-shard Store Gateway Services already did
+    - kind: fixed
+      description: ServiceMonitor annotations are merged into one map, with component annotations taking precedence over global annotations
     - kind: added
       description: thanos.selectorLabels template helper, now the single source of every selector in the chart and the basis of thanos.labels
     - kind: fixed

@@ -1,4 +1,5 @@
 {{- if and .Values.storegateway.enabled (or .Values.storegateway.serviceMonitor.enabled .Values.global.serviceMonitor.enabled) }}
+{{- $serviceMonitorAnnotations := include "thanos.serviceMonitorAnnotations" (dict "root" $ "component" "storegateway" "componentAnnotations" .Values.storegateway.serviceMonitor.annotations) | fromYaml | default dict }}
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
@@ -10,7 +11,7 @@ metadata:
     {{- if .Values.global.serviceMonitor.labels }}{{ toYaml .Values.global.serviceMonitor.labels | nindent 4 }}{{- end }}
     {{- if .Values.storegateway.serviceMonitor.labels }}{{ toYaml .Values.storegateway.serviceMonitor.labels | nindent 4 }}{{- end }}
   annotations:
-    {{- include "thanos.annotations" (dict "Values" .Values "component" "storegateway") | nindent 4 }}
+    {{- with $serviceMonitorAnnotations }}{{ toYaml . | nindent 4 }}{{- end }}
 spec:
   namespaceSelector:
     matchNames:
