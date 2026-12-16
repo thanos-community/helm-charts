@@ -4,7 +4,7 @@ apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
   name: {{ include "thanos.receive.routerName" . }}
-  namespace: {{ include "thanos.namespace" . }}
+  namespace: {{ default (include "thanos.namespace" .) .Values.global.serviceMonitor.namespace }}
   labels:
     {{- include "thanos.labels" $ | nindent 4 }}
     app.kubernetes.io/component: receive-router

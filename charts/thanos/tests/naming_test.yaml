@@ -251,6 +251,34 @@ tests:
           path: metadata.namespace
           value: custom-ns
 
+  - it: defaults the ServiceMonitor namespace to the release namespace
+    template: query/servicemonitor.yaml
+    release:
+      namespace: my-release-ns
+    set:
+      query.enabled: true
+      global.serviceMonitor.enabled: true
+    asserts:
+      - equal:
+          path: metadata.namespace
+          value: my-release-ns
+
+  - it: overrides the ServiceMonitor namespace without changing its namespaceSelector
+    template: query/servicemonitor.yaml
+    release:
+      namespace: my-release-ns
+    set:
+      query.enabled: true
+      global.serviceMonitor.enabled: true
+      global.serviceMonitor.namespace: service-monitors
+    asserts:
+      - equal:
+          path: metadata.namespace
+          value: service-monitors
+      - equal:
+          path: spec.namespaceSelector.matchNames[0]
+          value: my-release-ns
+
   - it: sets the namespace on the ServiceAccount
     template: serviceaccount.yaml
     set:

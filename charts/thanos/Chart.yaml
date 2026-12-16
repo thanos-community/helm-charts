@@ -2,7 +2,7 @@ apiVersion: v2
 name: thanos
 description: A helm chart to setup Thanos on Kubernetes, a highly available Prometheus setup with long term storage capabilities.
 type: application
-version: 0.55.0
+version: 0.55.2
 appVersion: "v0.42.5"
 keywords:
   - thanos
@@ -51,6 +51,8 @@ annotations:
     - name: Slack
       url: https://cloud-native.slack.com/archives/CL25937SP
   artifacthub.io/changes: |
+    - kind: fixed
+      description: global serviceMonitor namespace is honored across all ServiceMonitor resources
     - kind: changed
       description: "BREAKING: app.kubernetes.io/name is now part of every spec.selector and spec.podSelector, so a component can no longer select the pods of another application installed under the same release name and namespace. Deployment and StatefulSet selectors are immutable, so recreate those workloads once with 'kubectl delete statefulset,deployment -l app.kubernetes.io/part-of=thanos,app.kubernetes.io/instance=<release> --cascade=orphan' before upgrading; pods and PVCs stay up and are re-adopted. See the Upgrading section of the chart README"
     - kind: added
