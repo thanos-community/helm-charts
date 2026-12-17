@@ -677,6 +677,28 @@
               "additionalProperties": true,
               "description": "Kubernetes Service configuration for Bucketweb.",
               "properties": {
+                "externalTrafficPolicy": {
+                  "default": "",
+                  "description": "External traffic policy of the Service (`Cluster` or `Local`). Only rendered when `type` is NodePort or LoadBalancer.",
+                  "enum": ["", "Cluster", "Local"],
+                  "required": [],
+                  "title": "externalTrafficPolicy",
+                  "type": "string"
+                },
+                "loadBalancerClass": {
+                  "default": "",
+                  "description": "Load balancer implementation class of the Service. Only rendered when `type` is LoadBalancer.",
+                  "required": [],
+                  "title": "loadBalancerClass",
+                  "type": "string"
+                },
+                "loadBalancerSourceRanges": {
+                  "description": "CIDRs allowed to reach the Service load balancer. Only rendered when `type` is LoadBalancer.",
+                  "items": {"type": "string"},
+                  "required": [],
+                  "title": "loadBalancerSourceRanges",
+                  "type": "array"
+                },
                 "annotations": {
                   "additionalProperties": true,
                   "description": "Extra annotations for the Bucketweb Service.",
@@ -1005,9 +1027,7 @@
         },
         "extraArgs": {
           "description": "Additional CLI arguments appended to the command.",
-          "items": {
-            "type": "string"
-          },
+          "items": {"type": "string"},
           "required": [],
           "title": "extraArgs",
           "type": "array"
@@ -1235,9 +1255,7 @@
         },
         "resolutions": {
           "description": "Resolutions to replicate, as Go durations. Empty leaves the Thanos default of every resolution (`0s`, `5m`, `1h`).",
-          "items": {
-            "type": "string"
-          },
+          "items": {"type": "string"},
           "required": [],
           "title": "resolutions",
           "type": "array"
@@ -1253,6 +1271,28 @@
           "additionalProperties": true,
           "description": "Kubernetes Service configuration. Bucket Replicate serves no UI; the Service exists for `/metrics` and the probe endpoints.",
           "properties": {
+            "externalTrafficPolicy": {
+              "default": "",
+              "description": "External traffic policy of the Service (`Cluster` or `Local`). Only rendered when `type` is NodePort or LoadBalancer.",
+              "enum": ["", "Cluster", "Local"],
+              "required": [],
+              "title": "externalTrafficPolicy",
+              "type": "string"
+            },
+            "loadBalancerClass": {
+              "default": "",
+              "description": "Load balancer implementation class of the Service. Only rendered when `type` is LoadBalancer.",
+              "required": [],
+              "title": "loadBalancerClass",
+              "type": "string"
+            },
+            "loadBalancerSourceRanges": {
+              "description": "CIDRs allowed to reach the Service load balancer. Only rendered when `type` is LoadBalancer.",
+              "items": {"type": "string"},
+              "required": [],
+              "title": "loadBalancerSourceRanges",
+              "type": "array"
+            },
             "annotations": {
               "additionalProperties": true,
               "description": "Extra annotations for the Bucket Replicate Service.",
@@ -2244,6 +2284,28 @@
           "additionalProperties": true,
           "description": "Kubernetes Service configuration for the Compactor HTTP endpoint.",
           "properties": {
+            "externalTrafficPolicy": {
+              "default": "",
+              "description": "External traffic policy of the Service (`Cluster` or `Local`). Only rendered when `type` is NodePort or LoadBalancer.",
+              "enum": ["", "Cluster", "Local"],
+              "required": [],
+              "title": "externalTrafficPolicy",
+              "type": "string"
+            },
+            "loadBalancerClass": {
+              "default": "",
+              "description": "Load balancer implementation class of the Service. Only rendered when `type` is LoadBalancer.",
+              "required": [],
+              "title": "loadBalancerClass",
+              "type": "string"
+            },
+            "loadBalancerSourceRanges": {
+              "description": "CIDRs allowed to reach the Service load balancer. Only rendered when `type` is LoadBalancer.",
+              "items": {"type": "string"},
+              "required": [],
+              "title": "loadBalancerSourceRanges",
+              "type": "array"
+            },
             "annotations": {
               "additionalProperties": true,
               "description": "Extra annotations for the Compactor Service.",
@@ -3158,9 +3220,7 @@
             "disabledAlerts": {
               "default": [],
               "description": "List of alert names to exclude from the PrometheusRule. Useful for silencing specific alerts without disabling entire rule groups.",
-              "items": {
-                "type": "string"
-              },
+              "items": {"type": "string"},
               "required": [],
               "title": "disabledAlerts",
               "type": "array"
@@ -4345,6 +4405,28 @@
           "additionalProperties": true,
           "description": "Kubernetes Service configuration for the Query component.",
           "properties": {
+            "externalTrafficPolicy": {
+              "default": "",
+              "description": "External traffic policy of the Service (`Cluster` or `Local`). Only rendered when `type` is NodePort or LoadBalancer.",
+              "enum": ["", "Cluster", "Local"],
+              "required": [],
+              "title": "externalTrafficPolicy",
+              "type": "string"
+            },
+            "loadBalancerClass": {
+              "default": "",
+              "description": "Load balancer implementation class of the Service. Only rendered when `type` is LoadBalancer.",
+              "required": [],
+              "title": "loadBalancerClass",
+              "type": "string"
+            },
+            "loadBalancerSourceRanges": {
+              "description": "CIDRs allowed to reach the Service load balancer. Only rendered when `type` is LoadBalancer.",
+              "items": {"type": "string"},
+              "required": [],
+              "title": "loadBalancerSourceRanges",
+              "type": "array"
+            },
             "annotations": {
               "additionalProperties": true,
               "description": "Extra annotations for the Query Service.",
@@ -5301,6 +5383,28 @@
           "additionalProperties": true,
           "description": "Kubernetes Service configuration for the Query Frontend.",
           "properties": {
+            "externalTrafficPolicy": {
+              "default": "",
+              "description": "External traffic policy of the Service (`Cluster` or `Local`). Only rendered when `type` is NodePort or LoadBalancer.",
+              "enum": ["", "Cluster", "Local"],
+              "required": [],
+              "title": "externalTrafficPolicy",
+              "type": "string"
+            },
+            "loadBalancerClass": {
+              "default": "",
+              "description": "Load balancer implementation class of the Service. Only rendered when `type` is LoadBalancer.",
+              "required": [],
+              "title": "loadBalancerClass",
+              "type": "string"
+            },
+            "loadBalancerSourceRanges": {
+              "description": "CIDRs allowed to reach the Service load balancer. Only rendered when `type` is LoadBalancer.",
+              "items": {"type": "string"},
+              "required": [],
+              "title": "loadBalancerSourceRanges",
+              "type": "array"
+            },
             "annotations": {
               "additionalProperties": true,
               "description": "Extra annotations for the Query Frontend Service.",
@@ -6831,6 +6935,28 @@
           "additionalProperties": true,
           "description": "Kubernetes Service configuration for the Receive component.",
           "properties": {
+            "externalTrafficPolicy": {
+              "default": "",
+              "description": "External traffic policy of the Service (`Cluster` or `Local`). Only rendered when `type` is NodePort or LoadBalancer.",
+              "enum": ["", "Cluster", "Local"],
+              "required": [],
+              "title": "externalTrafficPolicy",
+              "type": "string"
+            },
+            "loadBalancerClass": {
+              "default": "",
+              "description": "Load balancer implementation class of the Service. Only rendered when `type` is LoadBalancer.",
+              "required": [],
+              "title": "loadBalancerClass",
+              "type": "string"
+            },
+            "loadBalancerSourceRanges": {
+              "description": "CIDRs allowed to reach the Service load balancer. Only rendered when `type` is LoadBalancer.",
+              "items": {"type": "string"},
+              "required": [],
+              "title": "loadBalancerSourceRanges",
+              "type": "array"
+            },
             "annotations": {
               "additionalProperties": true,
               "description": "Extra annotations for the Receive Service.",
@@ -8169,6 +8295,28 @@
           "additionalProperties": true,
           "description": "Kubernetes Service configuration for the Ruler component.",
           "properties": {
+            "externalTrafficPolicy": {
+              "default": "",
+              "description": "External traffic policy of the Service (`Cluster` or `Local`). Only rendered when `type` is NodePort or LoadBalancer.",
+              "enum": ["", "Cluster", "Local"],
+              "required": [],
+              "title": "externalTrafficPolicy",
+              "type": "string"
+            },
+            "loadBalancerClass": {
+              "default": "",
+              "description": "Load balancer implementation class of the Service. Only rendered when `type` is LoadBalancer.",
+              "required": [],
+              "title": "loadBalancerClass",
+              "type": "string"
+            },
+            "loadBalancerSourceRanges": {
+              "description": "CIDRs allowed to reach the Service load balancer. Only rendered when `type` is LoadBalancer.",
+              "items": {"type": "string"},
+              "required": [],
+              "title": "loadBalancerSourceRanges",
+              "type": "array"
+            },
             "annotations": {
               "additionalProperties": true,
               "description": "Extra annotations for the Ruler Service.",
@@ -9551,6 +9699,28 @@
           "additionalProperties": true,
           "description": "Kubernetes Service configuration for the Store Gateway.",
           "properties": {
+            "externalTrafficPolicy": {
+              "default": "",
+              "description": "External traffic policy of the Service (`Cluster` or `Local`). Only rendered when `type` is NodePort or LoadBalancer.",
+              "enum": ["", "Cluster", "Local"],
+              "required": [],
+              "title": "externalTrafficPolicy",
+              "type": "string"
+            },
+            "loadBalancerClass": {
+              "default": "",
+              "description": "Load balancer implementation class of the Service. Only rendered when `type` is LoadBalancer.",
+              "required": [],
+              "title": "loadBalancerClass",
+              "type": "string"
+            },
+            "loadBalancerSourceRanges": {
+              "description": "CIDRs allowed to reach the Service load balancer. Only rendered when `type` is LoadBalancer.",
+              "items": {"type": "string"},
+              "required": [],
+              "title": "loadBalancerSourceRanges",
+              "type": "array"
+            },
             "annotations": {
               "additionalProperties": true,
               "description": "Extra annotations for the Store Gateway Service.",

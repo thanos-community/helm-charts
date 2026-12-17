@@ -17,6 +17,7 @@ metadata:
     {{- end }}
 spec:
   type: {{ .Values.query.service.type }}
+  {{- include "thanos.serviceTrafficFields" .Values.query.service }}
   ports:
     - name: http
       port: {{ .Values.query.service.httpPort }}

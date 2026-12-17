@@ -18,6 +18,7 @@ metadata:
     {{- end }}
 spec:
   type: {{ $cfg.service.type }}
+  {{- include "thanos.serviceTrafficFields" $cfg.service }}
   ports:
     - name: http
       port: {{ $cfg.service.httpPort }}
