@@ -1,6 +1,6 @@
 # Thanos Helm Chart
 
-![Version: 0.61.0](https://img.shields.io/badge/Version-0.61.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.42.5](https://img.shields.io/badge/AppVersion-v0.42.5-informational?style=flat-square)
+![Version: 0.63.0](https://img.shields.io/badge/Version-0.63.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.42.5](https://img.shields.io/badge/AppVersion-v0.42.5-informational?style=flat-square)
 
 <p align="center"><img src="../../docs/imgs/thanos_logo_full.svg" alt="Thanos Logo" width="300"/></p>
 
@@ -855,6 +855,7 @@ The table below documents all available values. Top-level keys group settings by
 | bucket.bucketweb.pdb.enabled | bool | `false` | Enable a PodDisruptionBudget for Bucketweb. |
 | bucket.bucketweb.pdb.maxUnavailable | int or string | `""` | Maximum unavailable Bucketweb pods during a disruption. |
 | bucket.bucketweb.pdb.minAvailable | int or string | `""` | Minimum available Bucketweb pods during a disruption. |
+| bucket.bucketweb.pdb.unhealthyPodEvictionPolicy | string | `""` | Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`. Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default. |
 | bucket.bucketweb.persistence | object | {} | Storage configuration for Bucketweb. Bucketweb is stateless; leave empty. |
 | bucket.bucketweb.podLabels | object | {} | Extra labels applied to Bucketweb pods (e.g. for workload identity). |
 | bucket.bucketweb.podSecurityContext | object | {} | Pod security context for Bucketweb. Overrides global.podSecurityContext. |
@@ -883,7 +884,10 @@ The table below documents all available values. Top-level keys group settings by
 | bucket.bucketweb.replicaCount | int | `1` | Number of Bucketweb pod replicas. Ignored when `bucket.bucketweb.autoscaling.enabled` is true, because the HorizontalPodAutoscaler then owns the replica count. |
 | bucket.bucketweb.resources | object | {} | Resource requests and limits for the Bucketweb container. |
 | bucket.bucketweb.service.annotations | object | {} | Extra annotations for the Bucketweb Service. |
+| bucket.bucketweb.service.externalTrafficPolicy | string | `""` | External traffic policy of the Bucketweb Service (`Cluster` or `Local`). Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the client source IP and avoids a second hop between nodes. |
 | bucket.bucketweb.service.labels | object | {} | Extra labels for the Bucketweb Service. |
+| bucket.bucketweb.service.loadBalancerClass | string | `""` | Load balancer implementation class of the Bucketweb Service, e.g. `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer. |
+| bucket.bucketweb.service.loadBalancerSourceRanges | list | `[]` | CIDRs allowed to reach the Bucketweb Service load balancer. Only rendered when `type` is LoadBalancer. |
 | bucket.bucketweb.service.nodePort | string | `null` (allocated by Kubernetes) | Static node port for the Bucketweb HTTP port. Only honoured when `type` is NodePort or LoadBalancer; null lets Kubernetes allocate one from the node-port range. |
 | bucket.bucketweb.service.port | int | `10902` | HTTP port exposed by the Bucketweb Service. |
 | bucket.bucketweb.service.type | string | `"ClusterIP"` | Kubernetes Service type for Bucketweb. |
@@ -934,6 +938,7 @@ The table below documents all available values. Top-level keys group settings by
 | bucketReplicate.pdb.enabled | bool | `false` | Create a PodDisruptionBudget. Falls back to `global.pdb.enabled`. |
 | bucketReplicate.pdb.maxUnavailable | string | `""` | Maximum unavailable pods. Falls back to `global.pdb.maxUnavailable`. |
 | bucketReplicate.pdb.minAvailable | string | `""` | Minimum available pods. Falls back to `global.pdb.minAvailable`. |
+| bucketReplicate.pdb.unhealthyPodEvictionPolicy | string | `""` | Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`. Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default. |
 | bucketReplicate.podLabels | object | {} | Extra labels for the pods. |
 | bucketReplicate.podSecurityContext | object | {} | Pod-level securityContext. Falls back to `global.podSecurityContext`. |
 | bucketReplicate.priorityClassName | string | `""` | PriorityClass name. Falls back to `global.priorityClassName`. |
@@ -962,7 +967,10 @@ The table below documents all available values. Top-level keys group settings by
 | bucketReplicate.resolutions | list | [] | Resolutions to replicate, as Go durations. Empty leaves the Thanos default of every resolution (`0s`, `5m`, `1h`). |
 | bucketReplicate.resources | object | {} | Resource requests and limits for the Bucket Replicate container. |
 | bucketReplicate.service.annotations | object | {} | Extra annotations for the Bucket Replicate Service. |
+| bucketReplicate.service.externalTrafficPolicy | string | `""` | External traffic policy of the Bucket Replicate Service (`Cluster` or `Local`). Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the client source IP and avoids a second hop between nodes. |
 | bucketReplicate.service.labels | object | {} | Extra labels for the Bucket Replicate Service. |
+| bucketReplicate.service.loadBalancerClass | string | `""` | Load balancer implementation class of the Bucket Replicate Service, e.g. `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer. |
+| bucketReplicate.service.loadBalancerSourceRanges | list | `[]` | CIDRs allowed to reach the Bucket Replicate Service load balancer. Only rendered when `type` is LoadBalancer. |
 | bucketReplicate.service.nodePort | string | `null` (allocated by Kubernetes) | Static node port. Only honoured when `type` is NodePort or LoadBalancer; null lets Kubernetes allocate one. |
 | bucketReplicate.service.port | int | `10902` | HTTP port exposed by the Bucket Replicate Service. |
 | bucketReplicate.service.type | string | `"ClusterIP"` | Kubernetes Service type for Bucket Replicate. |
@@ -1030,6 +1038,7 @@ The table below documents all available values. Top-level keys group settings by
 | compactor.pdb.enabled | bool | `false` | Enable a PodDisruptionBudget for the Compactor. |
 | compactor.pdb.maxUnavailable | int or string | `""` | Maximum unavailable Compactor pods during a disruption. |
 | compactor.pdb.minAvailable | int or string | `""` | Minimum available Compactor pods during a disruption. |
+| compactor.pdb.unhealthyPodEvictionPolicy | string | `""` | Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`. Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default. |
 | compactor.persistence.accessModes[0] | string | `"ReadWriteOnce"` |  |
 | compactor.persistence.enabled | bool | `true` | Enable a PersistentVolumeClaim for the Compactor working directory. |
 | compactor.persistence.existingClaim | string | `""` | Use an existing PersistentVolumeClaim. When set, no volumeClaimTemplate is created and the named PVC is mounted directly. Takes precedence over size, storageClass and accessModes. |
@@ -1068,7 +1077,10 @@ The table below documents all available values. Top-level keys group settings by
 | compactor.retention.resolution5m | string | `"90d"` | Retention for 5m downsampled blocks (--retention.resolution-5m). |
 | compactor.retention.resolutionRaw | string | `"30d"` | Retention for raw resolution blocks (--retention.resolution-raw). |
 | compactor.service.annotations | object | {} | Extra annotations for the Compactor Service. |
+| compactor.service.externalTrafficPolicy | string | `""` | External traffic policy of the Compactor Service (`Cluster` or `Local`). Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the client source IP and avoids a second hop between nodes. |
 | compactor.service.labels | object | {} | Extra labels for the Compactor Service. |
+| compactor.service.loadBalancerClass | string | `""` | Load balancer implementation class of the Compactor Service, e.g. `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer. |
+| compactor.service.loadBalancerSourceRanges | list | `[]` | CIDRs allowed to reach the Compactor Service load balancer. Only rendered when `type` is LoadBalancer. |
 | compactor.service.nodePort | string | `null` (allocated by Kubernetes) | Static node port for the Compactor HTTP port. Only honoured when `type` is NodePort or LoadBalancer; null lets Kubernetes allocate one from the node-port range. |
 | compactor.service.port | int | `10902` | HTTP port exposed by the Compactor Service. |
 | compactor.service.type | string | `"ClusterIP"` | Kubernetes Service type for the Compactor HTTP endpoint. |
@@ -1126,6 +1138,7 @@ The table below documents all available values. Top-level keys group settings by
 | global.pdb.enabled | bool | `false` | Enable a PodDisruptionBudget for every component. Individual components can override this with their own pdb.enabled. |
 | global.pdb.maxUnavailable | int or string | `""` | Maximum number of unavailable pods during a disruption. Cannot be set at the same time as minAvailable. |
 | global.pdb.minAvailable | int or string | `""` | Minimum number of available pods during a disruption. Cannot be set at the same time as maxUnavailable. |
+| global.pdb.unhealthyPodEvictionPolicy | string | `""` | Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`. `AlwaysAllow` lets a node drain evict pods that are not Ready even when the budget is exhausted. Empty keeps the Kubernetes default (`IfHealthyBudget`). |
 | global.podAnnotations | object | {} | Annotations added to every pod by default. Component-level annotations are merged on top. |
 | global.podSecurityContext | object | {} | Pod-level security context applied to every pod. Component-level values override this. |
 | global.priorityClassName | string | `""` | Priority class name applied to every pod by default. |
@@ -1264,6 +1277,7 @@ The table below documents all available values. Top-level keys group settings by
 | query.pdb.enabled | bool | `false` | Enable a PodDisruptionBudget for Query. |
 | query.pdb.maxUnavailable | int or string | `""` | Maximum unavailable Query pods during a disruption. |
 | query.pdb.minAvailable | int or string | `""` | Minimum available Query pods during a disruption. |
+| query.pdb.unhealthyPodEvictionPolicy | string | `""` | Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`. Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default. |
 | query.podLabels | object | {} | Extra labels applied to Query pods (e.g. for workload identity). |
 | query.podSecurityContext | object | {} | Pod security context for Query pods. Overrides global.podSecurityContext. |
 | query.priorityClassName | string | `""` | Priority class name for Query pods. |
@@ -1295,12 +1309,15 @@ The table below documents all available values. Top-level keys group settings by
 | query.resources | object | {} | Resource requests and limits for the Query container. |
 | query.selectorLabels | object | {} | Labels this Query advertises on its Info endpoint, one `--selector-label` flag per entry. A Query that fans out to this one skips it for queries whose matchers exclude these values. Set them only when every series behind this Query carries them, or the extra series are hidden from those queries. |
 | query.service.annotations | object | {} | Extra annotations for the Query Service. |
+| query.service.externalTrafficPolicy | string | `""` | External traffic policy of the Query Service (`Cluster` or `Local`). Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the client source IP and avoids a second hop between nodes. |
 | query.service.grpcNodePort | string | `null` (allocated by Kubernetes) | Static node port for the Query gRPC port. |
 | query.service.grpcPort | int | `10901` | gRPC Store API port exposed by the Query Service. |
 | query.service.headless.enabled | bool | `false` | Render `<query>-headless`, a headless Service exposing the gRPC Store API, so a Query fronting this one can resolve every pod with `dns+` or `dnssrv+` and spread its requests across them. |
 | query.service.httpNodePort | string | `null` (allocated by Kubernetes) | Static node port for the Query HTTP port. Only honoured when `type` is NodePort or LoadBalancer; null lets Kubernetes allocate one from the node-port range. |
 | query.service.httpPort | int | `9090` | HTTP/PromQL port exposed by the Query Service. |
 | query.service.labels | object | {} | Extra labels for the Query Service. |
+| query.service.loadBalancerClass | string | `""` | Load balancer implementation class of the Query Service, e.g. `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer. |
+| query.service.loadBalancerSourceRanges | list | `[]` | CIDRs allowed to reach the Query Service load balancer. Only rendered when `type` is LoadBalancer. |
 | query.service.type | string | `"ClusterIP"` | Kubernetes Service type for the Query component. |
 | query.serviceAccount.annotations | object | {} | Extra annotations for the Query ServiceAccount, merged on top of `global.serviceAccount.annotations`. Use it to scope an IRSA or Workload Identity binding to Query. Requires `create`. |
 | query.serviceAccount.automountServiceAccountToken | string | `null` (inherit `global.serviceAccount.automountServiceAccountToken`) | Mount the ServiceAccount token into Query pods. Null inherits `global.serviceAccount.automountServiceAccountToken`. Requires `create`. |
@@ -1360,6 +1377,7 @@ The table below documents all available values. Top-level keys group settings by
 | queryFrontend.pdb.enabled | bool | `false` | Enable a PodDisruptionBudget for Query Frontend. |
 | queryFrontend.pdb.maxUnavailable | int or string | `""` | Maximum unavailable Query Frontend pods during a disruption. |
 | queryFrontend.pdb.minAvailable | int or string | `""` | Minimum available Query Frontend pods during a disruption. |
+| queryFrontend.pdb.unhealthyPodEvictionPolicy | string | `""` | Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`. Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default. |
 | queryFrontend.podLabels | object | {} | Extra labels applied to Query Frontend pods (e.g. for workload identity). |
 | queryFrontend.podSecurityContext | object | {} | Pod security context for Query Frontend pods. Overrides global.podSecurityContext. |
 | queryFrontend.priorityClassName | string | `""` | Priority class name for Query Frontend pods. |
@@ -1387,7 +1405,10 @@ The table below documents all available values. Top-level keys group settings by
 | queryFrontend.replicaCount | int | `2` | Number of Query Frontend pod replicas. Ignored when `queryFrontend.autoscaling.enabled` is true, because the HorizontalPodAutoscaler then owns the replica count. |
 | queryFrontend.resources | object | {} | Resource requests and limits for the Query Frontend container. |
 | queryFrontend.service.annotations | object | {} | Extra annotations for the Query Frontend Service. |
+| queryFrontend.service.externalTrafficPolicy | string | `""` | External traffic policy of the Query Frontend Service (`Cluster` or `Local`). Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the client source IP and avoids a second hop between nodes. |
 | queryFrontend.service.labels | object | {} | Extra labels for the Query Frontend Service. |
+| queryFrontend.service.loadBalancerClass | string | `""` | Load balancer implementation class of the Query Frontend Service, e.g. `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer. |
+| queryFrontend.service.loadBalancerSourceRanges | list | `[]` | CIDRs allowed to reach the Query Frontend Service load balancer. Only rendered when `type` is LoadBalancer. |
 | queryFrontend.service.nodePort | string | `null` (allocated by Kubernetes) | Static node port for the Query Frontend HTTP port. Only honoured when `type` is NodePort or LoadBalancer; null lets Kubernetes allocate one from the node-port range. |
 | queryFrontend.service.port | int | `9090` | HTTP port exposed by the Query Frontend Service. |
 | queryFrontend.service.type | string | `"ClusterIP"` | Kubernetes Service type for Query Frontend. |
@@ -1486,6 +1507,7 @@ The table below documents all available values. Top-level keys group settings by
 | receive.pdb.enabled | bool | `false` | Enable a PodDisruptionBudget for Receive. |
 | receive.pdb.maxUnavailable | int or string | `""` | Maximum unavailable Receive pods during a disruption. |
 | receive.pdb.minAvailable | int or string | `""` | Minimum available Receive pods during a disruption. |
+| receive.pdb.unhealthyPodEvictionPolicy | string | `""` | Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`. Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default. |
 | receive.persistence.accessModes[0] | string | `"ReadWriteOnce"` |  |
 | receive.persistence.enabled | bool | `true` | Enable a PersistentVolumeClaim for the Receive TSDB WAL. |
 | receive.persistence.existingClaim | string | `""` | Use an existing PersistentVolumeClaim. When set, no volumeClaimTemplate is created and the named PVC is mounted directly. Takes precedence over size, storageClass and accessModes. |
@@ -1562,6 +1584,7 @@ The table below documents all available values. Top-level keys group settings by
 | receive.router.pdb.enabled | bool | `false` | Enable a PodDisruptionBudget for Router. |
 | receive.router.pdb.maxUnavailable | int or string | `""` | Maximum unavailable Router pods during a disruption. |
 | receive.router.pdb.minAvailable | int or string | `""` | Minimum available Router pods during a disruption. |
+| receive.router.pdb.unhealthyPodEvictionPolicy | string | `""` | Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`. Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default. |
 | receive.router.podLabels | object | {} | Extra labels applied to Router pods (e.g. for workload identity). |
 | receive.router.podSecurityContext | object | {} | Pod security context for Router pods. Falls back to receive.podSecurityContext, then global.podSecurityContext. |
 | receive.router.priorityClassName | string | `""` | Priority class name for Router pods. Falls back to receive.priorityClassName. |
@@ -1590,9 +1613,12 @@ The table below documents all available values. Top-level keys group settings by
 | receive.router.replicationFactor | int | `1` | Replication factor used when forwarding writes to Ingesters. Each write is sent to this many Ingesters. Must be <= ingester replicaCount. |
 | receive.router.resources | object | {} | Resource requests and limits for the Router container. |
 | receive.router.service.annotations | object | {} | Extra annotations for the Router Service. |
+| receive.router.service.externalTrafficPolicy | string | `""` | External traffic policy of the Router Service (`Cluster` or `Local`). Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the client source IP and avoids a second hop between nodes. |
 | receive.router.service.httpNodePort | string | `null` (allocated by Kubernetes) | Static node port for the Router HTTP port. Only honoured when `type` is NodePort or LoadBalancer; null lets Kubernetes allocate one from the node-port range. |
 | receive.router.service.httpPort | int | `10902` | HTTP port exposed by the Router Service (metrics, probes). |
 | receive.router.service.labels | object | {} | Extra labels for the Router Service. |
+| receive.router.service.loadBalancerClass | string | `""` | Load balancer implementation class of the Router Service, e.g. `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer. |
+| receive.router.service.loadBalancerSourceRanges | list | `[]` | CIDRs allowed to reach the Router Service load balancer. Only rendered when `type` is LoadBalancer. |
 | receive.router.service.remoteWriteNodePort | string | `null` (allocated by Kubernetes) | Static node port for the Router remote-write port. |
 | receive.router.service.remoteWritePort | int | `10908` | Remote-write ingestion port exposed by the Router Service. |
 | receive.router.service.type | string | `"ClusterIP"` | Kubernetes Service type for the Router component. |
@@ -1620,10 +1646,13 @@ The table below documents all available values. Top-level keys group settings by
 | receive.router.vpa.updateMode | string | `"Auto"` | VPA update mode for Router. One of Auto, Off, or Initial. |
 | receive.service.annotations | object | {} | Extra annotations for the Receive Service. |
 | receive.service.capnprotoPort | int | `19391` | Cap'n Proto replication port. Only rendered when `replication.protocol` is `capnproto`. |
+| receive.service.externalTrafficPolicy | string | `""` | External traffic policy of the Receive Service (`Cluster` or `Local`). Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the client source IP and avoids a second hop between nodes. |
 | receive.service.grpcPort | int | `10901` | gRPC Store API port exposed by the Receive Service. |
 | receive.service.httpNodePort | string | `null` (allocated by Kubernetes) | Static node port for the Receive HTTP port. Only honoured when `type` is NodePort or LoadBalancer; null lets Kubernetes allocate one from the node-port range. |
 | receive.service.httpPort | int | `10902` | HTTP port exposed by the Receive Service. |
 | receive.service.labels | object | {} | Extra labels for the Receive Service. |
+| receive.service.loadBalancerClass | string | `""` | Load balancer implementation class of the Receive Service, e.g. `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer. |
+| receive.service.loadBalancerSourceRanges | list | `[]` | CIDRs allowed to reach the Receive Service load balancer. Only rendered when `type` is LoadBalancer. |
 | receive.service.remoteWriteNodePort | string | `null` (allocated by Kubernetes) | Static node port for the Receive remote-write port. |
 | receive.service.remoteWritePort | int | `10908` | Remote-write ingestion port exposed by the Receive Service. |
 | receive.service.type | string | `"ClusterIP"` | Kubernetes Service type for the Receive component. |
@@ -1697,6 +1726,7 @@ The table below documents all available values. Top-level keys group settings by
 | ruler.pdb.enabled | bool | `false` | Enable a PodDisruptionBudget for the Ruler. |
 | ruler.pdb.maxUnavailable | int or string | `""` | Maximum unavailable Ruler pods during a disruption. |
 | ruler.pdb.minAvailable | int or string | `""` | Minimum available Ruler pods during a disruption. |
+| ruler.pdb.unhealthyPodEvictionPolicy | string | `""` | Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`. Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default. |
 | ruler.persistence.accessModes[0] | string | `"ReadWriteOnce"` |  |
 | ruler.persistence.enabled | bool | `true` | Enable a PersistentVolumeClaim for the Ruler data directory. |
 | ruler.persistence.existingClaim | string | `""` | Use an existing PersistentVolumeClaim. When set, no volumeClaimTemplate is created and the named PVC is mounted directly. Takes precedence over size, storageClass and accessModes. |
@@ -1739,10 +1769,13 @@ The table below documents all available values. Top-level keys group settings by
 | ruler.resources | object | {} | Resource requests and limits for the Ruler container. |
 | ruler.rules."example-alerts.yaml" | string | `"groups:\n  - name: thanos-example\n    rules:\n      - alert: ExampleAlwaysFiring\n        expr: vector(1)\n        for: 1m\n        labels:\n          severity: warning\n        annotations:\n          summary: Example alert firing\n"` |  |
 | ruler.service.annotations | object | {} | Extra annotations for the Ruler Service. |
+| ruler.service.externalTrafficPolicy | string | `""` | External traffic policy of the Ruler Service (`Cluster` or `Local`). Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the client source IP and avoids a second hop between nodes. |
 | ruler.service.grpcPort | int | `10901` | gRPC Store API port exposed by the Ruler headless Service. |
 | ruler.service.httpNodePort | string | `null` (allocated by Kubernetes) | Static node port for the Ruler HTTP port. The gRPC port is only exposed on the headless Service, which never has node ports. Only honoured when `type` is NodePort or LoadBalancer; null lets Kubernetes allocate one from the node-port range. |
 | ruler.service.httpPort | int | `10902` | HTTP port exposed by the Ruler Service. |
 | ruler.service.labels | object | {} | Extra labels for the Ruler Service. |
+| ruler.service.loadBalancerClass | string | `""` | Load balancer implementation class of the Ruler Service, e.g. `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer. |
+| ruler.service.loadBalancerSourceRanges | list | `[]` | CIDRs allowed to reach the Ruler Service load balancer. Only rendered when `type` is LoadBalancer. |
 | ruler.service.type | string | `"ClusterIP"` | Kubernetes Service type for the Ruler component. |
 | ruler.serviceAccount.annotations | object | {} | Extra annotations for the Ruler ServiceAccount, merged on top of `global.serviceAccount.annotations`. Use it to scope an IRSA or Workload Identity binding to Ruler. Requires `create`. |
 | ruler.serviceAccount.automountServiceAccountToken | string | `null` (inherit `global.serviceAccount.automountServiceAccountToken`) | Mount the ServiceAccount token into Ruler pods. Null inherits `global.serviceAccount.automountServiceAccountToken`. Requires `create`. |
@@ -1830,6 +1863,7 @@ The table below documents all available values. Top-level keys group settings by
 | storegateway.pdb.enabled | bool | `false` | Enable a PodDisruptionBudget for the Store Gateway. |
 | storegateway.pdb.maxUnavailable | int or string | `""` | Maximum unavailable Store Gateway pods during a disruption. |
 | storegateway.pdb.minAvailable | int or string | `""` | Minimum available Store Gateway pods during a disruption. |
+| storegateway.pdb.unhealthyPodEvictionPolicy | string | `""` | Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`. Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default. |
 | storegateway.persistence.accessModes[0] | string | `"ReadWriteOnce"` |  |
 | storegateway.persistence.enabled | bool | `true` | Enable a PersistentVolumeClaim for the Store Gateway index cache and chunk store. |
 | storegateway.persistence.existingClaim | string | `""` | Use an existing PersistentVolumeClaim. When set, no volumeClaimTemplate is created and the named PVC is mounted directly. Takes precedence over size, storageClass and accessModes. Not compatible with sharded mode — each shard requires its own PVC, use the default volumeClaimTemplates instead. |
@@ -1865,12 +1899,15 @@ The table below documents all available values. Top-level keys group settings by
 | storegateway.replicaCount | int | `2` | Number of Store Gateway pod replicas. Two or more is recommended for HA. In sharded mode this is the replica count *per shard*. Ignored when `storegateway.autoscaling.enabled` is true, because the HorizontalPodAutoscaler then owns the replica count. |
 | storegateway.resources | object | {} | Resource requests and limits for the Store Gateway container. |
 | storegateway.service.annotations | object | {} | Extra annotations for the Store Gateway Service. |
+| storegateway.service.externalTrafficPolicy | string | `""` | External traffic policy of the Store Gateway Service (`Cluster` or `Local`). Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the client source IP and avoids a second hop between nodes. |
 | storegateway.service.grpcNodePort | string | `null` (allocated by Kubernetes) | Static node port for the Store Gateway gRPC port. Ignored when sharding is enabled. |
 | storegateway.service.grpcPort | int | `10901` | gRPC Store API port exposed by the Store Gateway Service. |
 | storegateway.service.headless | bool | `false` | Make the Store Gateway Service headless (`clusterIP: None`) even when sharding is disabled, so DNS-SRV discovery (`dnssrv+_grpc._tcp`, as used by Query's autogen endpoints or by a Query outside this release) resolves every replica instead of the single cluster IP. Requires `type: ClusterIP`; node ports are then ignored. Sharded mode is always headless. `spec.clusterIP` is immutable: switching an existing release to or from headless requires deleting the Service so that it is recreated. |
 | storegateway.service.httpNodePort | string | `null` (allocated by Kubernetes) | Static node port for the Store Gateway HTTP port. Ignored when sharding is enabled, because the aggregate Service is headless then and the per-shard Services cannot share a single node port. Only honoured when `type` is NodePort or LoadBalancer; null lets Kubernetes allocate one from the node-port range. |
 | storegateway.service.httpPort | int | `10902` | HTTP port exposed by the Store Gateway Service. |
 | storegateway.service.labels | object | {} | Extra labels for the Store Gateway Service. |
+| storegateway.service.loadBalancerClass | string | `""` | Load balancer implementation class of the Store Gateway Service, e.g. `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer. |
+| storegateway.service.loadBalancerSourceRanges | list | `[]` | CIDRs allowed to reach the Store Gateway Service load balancer. Only rendered when `type` is LoadBalancer. |
 | storegateway.service.type | string | `"ClusterIP"` | Kubernetes Service type for the Store Gateway. |
 | storegateway.serviceAccount.annotations | object | {} | Extra annotations for the Store Gateway ServiceAccount, merged on top of `global.serviceAccount.annotations`. Use it to scope an IRSA or Workload Identity binding to Store Gateway. Requires `create`. |
 | storegateway.serviceAccount.automountServiceAccountToken | string | `null` (inherit `global.serviceAccount.automountServiceAccountToken`) | Mount the ServiceAccount token into Store Gateway pods. Null inherits `global.serviceAccount.automountServiceAccountToken`. Requires `create`. |

@@ -456,6 +456,10 @@ global:
     # -- (int or string) Maximum number of unavailable pods during a disruption.
     # Cannot be set at the same time as minAvailable.
     maxUnavailable: ""
+    # -- Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.
+    # `AlwaysAllow` lets a node drain evict pods that are not Ready even when the budget
+    # is exhausted. Empty keeps the Kubernetes default (`IfHealthyBudget`).
+    unhealthyPodEvictionPolicy: ""
 
   # Automatic GOMEMLIMIT, inherited by every component (`<component>.autoGomemlimit` overrides it).
   # Sets Go's soft memory limit from the container memory limit (cgroup), so the
@@ -503,6 +507,16 @@ bucket:
       # -- Extra labels for the Bucketweb Service.
       # @default -- {}
       labels: {}
+      # -- External traffic policy of the Bucketweb Service (`Cluster` or `Local`).
+      # Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the
+      # client source IP and avoids a second hop between nodes.
+      externalTrafficPolicy: ""
+      # -- Load balancer implementation class of the Bucketweb Service, e.g.
+      # `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer.
+      loadBalancerClass: ""
+      # -- CIDRs allowed to reach the Bucketweb Service load balancer.
+      # Only rendered when `type` is LoadBalancer.
+      loadBalancerSourceRanges: []
 
     # Kubernetes Ingress configuration for Bucketweb.
     ingress:
@@ -798,6 +812,9 @@ bucket:
       minAvailable: ""
       # -- (int or string) Maximum unavailable Bucketweb pods during a disruption.
       maxUnavailable: ""
+      # -- Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.
+      # Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.
+      unhealthyPodEvictionPolicy: ""
 
 # ======================================================================
 # Bucket Replicate component
@@ -882,6 +899,16 @@ bucketReplicate:
     # -- Extra labels for the Bucket Replicate Service.
     # @default -- {}
     labels: {}
+    # -- External traffic policy of the Bucket Replicate Service (`Cluster` or `Local`).
+    # Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the
+    # client source IP and avoids a second hop between nodes.
+    externalTrafficPolicy: ""
+    # -- Load balancer implementation class of the Bucket Replicate Service, e.g.
+    # `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer.
+    loadBalancerClass: ""
+    # -- CIDRs allowed to reach the Bucket Replicate Service load balancer.
+    # Only rendered when `type` is LoadBalancer.
+    loadBalancerSourceRanges: []
 
   # Automatic GOMEMLIMIT for this component. Overrides `global.autoGomemlimit`.
   autoGomemlimit:
@@ -1069,6 +1096,9 @@ bucketReplicate:
     minAvailable: ""
     # -- Maximum unavailable pods. Falls back to `global.pdb.maxUnavailable`.
     maxUnavailable: ""
+    # -- Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.
+    # Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.
+    unhealthyPodEvictionPolicy: ""
 
 # ======================================================================
 # Compactor component
@@ -1182,6 +1212,16 @@ compactor:
     # -- Extra labels for the Compactor Service.
     # @default -- {}
     labels: {}
+    # -- External traffic policy of the Compactor Service (`Cluster` or `Local`).
+    # Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the
+    # client source IP and avoids a second hop between nodes.
+    externalTrafficPolicy: ""
+    # -- Load balancer implementation class of the Compactor Service, e.g.
+    # `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer.
+    loadBalancerClass: ""
+    # -- CIDRs allowed to reach the Compactor Service load balancer.
+    # Only rendered when `type` is LoadBalancer.
+    loadBalancerSourceRanges: []
 
   # Kubernetes Ingress configuration for the Compactor.
   ingress:
@@ -1510,6 +1550,9 @@ compactor:
     minAvailable: ""
     # -- (int or string) Maximum unavailable Compactor pods during a disruption.
     maxUnavailable: ""
+    # -- Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.
+    # Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.
+    unhealthyPodEvictionPolicy: ""
 
 # ======================================================================
 # Query component
@@ -1554,6 +1597,16 @@ query:
       # API, so a Query fronting this one can resolve every pod with `dns+` or
       # `dnssrv+` and spread its requests across them.
       enabled: false
+    # -- External traffic policy of the Query Service (`Cluster` or `Local`).
+    # Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the
+    # client source IP and avoids a second hop between nodes.
+    externalTrafficPolicy: ""
+    # -- Load balancer implementation class of the Query Service, e.g.
+    # `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer.
+    loadBalancerClass: ""
+    # -- CIDRs allowed to reach the Query Service load balancer.
+    # Only rendered when `type` is LoadBalancer.
+    loadBalancerSourceRanges: []
 
   # Kubernetes Ingress configuration for the Query endpoint.
   ingress:
@@ -1961,6 +2014,9 @@ query:
     minAvailable: ""
     # -- (int or string) Maximum unavailable Query pods during a disruption.
     maxUnavailable: ""
+    # -- Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.
+    # Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.
+    unhealthyPodEvictionPolicy: ""
 
 # ======================================================================
 # Query Frontend component
@@ -2001,6 +2057,16 @@ queryFrontend:
     # -- Extra labels for the Query Frontend Service.
     # @default -- {}
     labels: {}
+    # -- External traffic policy of the Query Frontend Service (`Cluster` or `Local`).
+    # Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the
+    # client source IP and avoids a second hop between nodes.
+    externalTrafficPolicy: ""
+    # -- Load balancer implementation class of the Query Frontend Service, e.g.
+    # `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer.
+    loadBalancerClass: ""
+    # -- CIDRs allowed to reach the Query Frontend Service load balancer.
+    # Only rendered when `type` is LoadBalancer.
+    loadBalancerSourceRanges: []
 
   # Kubernetes Ingress configuration for the Query Frontend.
   ingress:
@@ -2287,6 +2353,9 @@ queryFrontend:
     minAvailable: ""
     # -- (int or string) Maximum unavailable Query Frontend pods during a disruption.
     maxUnavailable: ""
+    # -- Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.
+    # Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.
+    unhealthyPodEvictionPolicy: ""
 
 # ======================================================================
 # Store Gateway component
@@ -2398,6 +2467,16 @@ storegateway:
     # -- Extra labels for the Store Gateway Service.
     # @default -- {}
     labels: {}
+    # -- External traffic policy of the Store Gateway Service (`Cluster` or `Local`).
+    # Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the
+    # client source IP and avoids a second hop between nodes.
+    externalTrafficPolicy: ""
+    # -- Load balancer implementation class of the Store Gateway Service, e.g.
+    # `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer.
+    loadBalancerClass: ""
+    # -- CIDRs allowed to reach the Store Gateway Service load balancer.
+    # Only rendered when `type` is LoadBalancer.
+    loadBalancerSourceRanges: []
 
   # Kubernetes Ingress configuration for the Store Gateway endpoint.
   ingress:
@@ -2775,6 +2854,9 @@ storegateway:
     minAvailable: ""
     # -- (int or string) Maximum unavailable Store Gateway pods during a disruption.
     maxUnavailable: ""
+    # -- Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.
+    # Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.
+    unhealthyPodEvictionPolicy: ""
 
 # ======================================================================
 # Receive component
@@ -2928,6 +3010,16 @@ receive:
     # -- Extra labels for the Receive Service.
     # @default -- {}
     labels: {}
+    # -- External traffic policy of the Receive Service (`Cluster` or `Local`).
+    # Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the
+    # client source IP and avoids a second hop between nodes.
+    externalTrafficPolicy: ""
+    # -- Load balancer implementation class of the Receive Service, e.g.
+    # `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer.
+    loadBalancerClass: ""
+    # -- CIDRs allowed to reach the Receive Service load balancer.
+    # Only rendered when `type` is LoadBalancer.
+    loadBalancerSourceRanges: []
 
   # Kubernetes Ingress configuration for the Receive endpoint.
   ingress:
@@ -3324,6 +3416,9 @@ receive:
     minAvailable: ""
     # -- (int or string) Maximum unavailable Receive pods during a disruption.
     maxUnavailable: ""
+    # -- Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.
+    # Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.
+    unhealthyPodEvictionPolicy: ""
 
   # ======================================================================
   # Receive Ingester (only used when `receive.mode` is `split`).
@@ -3439,6 +3534,16 @@ receive:
       # -- Extra labels for the Router Service.
       # @default -- {}
       labels: {}
+      # -- External traffic policy of the Router Service (`Cluster` or `Local`).
+      # Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the
+      # client source IP and avoids a second hop between nodes.
+      externalTrafficPolicy: ""
+      # -- Load balancer implementation class of the Router Service, e.g.
+      # `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer.
+      loadBalancerClass: ""
+      # -- CIDRs allowed to reach the Router Service load balancer.
+      # Only rendered when `type` is LoadBalancer.
+      loadBalancerSourceRanges: []
 
     # Kubernetes Ingress configuration for the Router HTTP/remote-write endpoint.
     ingress:
@@ -3752,6 +3857,9 @@ receive:
       minAvailable: ""
       # -- (int or string) Maximum unavailable Router pods during a disruption.
       maxUnavailable: ""
+      # -- Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.
+      # Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.
+      unhealthyPodEvictionPolicy: ""
 
 # ======================================================================
 # Ruler component
@@ -3911,6 +4019,16 @@ ruler:
     # -- Extra labels for the Ruler Service.
     # @default -- {}
     labels: {}
+    # -- External traffic policy of the Ruler Service (`Cluster` or `Local`).
+    # Only rendered when `type` is NodePort or LoadBalancer; `Local` keeps the
+    # client source IP and avoids a second hop between nodes.
+    externalTrafficPolicy: ""
+    # -- Load balancer implementation class of the Ruler Service, e.g.
+    # `service.k8s.aws/nlb`. Only rendered when `type` is LoadBalancer.
+    loadBalancerClass: ""
+    # -- CIDRs allowed to reach the Ruler Service load balancer.
+    # Only rendered when `type` is LoadBalancer.
+    loadBalancerSourceRanges: []
 
   # Kubernetes Ingress configuration for the Ruler HTTP endpoint.
   ingress:
@@ -4185,6 +4303,9 @@ ruler:
     minAvailable: ""
     # -- (int or string) Maximum unavailable Ruler pods during a disruption.
     maxUnavailable: ""
+    # -- Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.
+    # Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.
+    unhealthyPodEvictionPolicy: ""
 
 # ======================================================================
 # RustFS subchart (optional local S3-compatible object store)

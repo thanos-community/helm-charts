@@ -1,6 +1,7 @@
 {{- if and .Values.storegateway.enabled (or .Values.storegateway.pdb.enabled .Values.global.pdb.enabled) }}
 {{- $minAvail := .Values.storegateway.pdb.minAvailable | default .Values.global.pdb.minAvailable -}}
 {{- $maxUnavail := .Values.storegateway.pdb.maxUnavailable | default .Values.global.pdb.maxUnavailable -}}
+{{- $unhealthyEviction := .Values.storegateway.pdb.unhealthyPodEvictionPolicy | default .Values.global.pdb.unhealthyPodEvictionPolicy -}}
 {{- $shards := (include "thanos.storegateway.shards" . | fromYaml).shards }}
 {{- range $i, $shard := $shards }}
 {{- if $i }}
@@ -27,6 +28,9 @@ spec:
   minAvailable: {{ $minAvail }}
   {{- else if $maxUnavail }}
   maxUnavailable: {{ $maxUnavail }}
+  {{- end }}
+  {{- with $unhealthyEviction }}
+  unhealthyPodEvictionPolicy: {{ . }}
   {{- end }}
 {{- end }}
 {{- end }}

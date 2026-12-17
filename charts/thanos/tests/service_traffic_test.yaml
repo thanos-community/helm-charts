@@ -1,0 +1,328 @@
+suite: service traffic fields
+
+tests:
+  # -- Bucketweb ---------------------------------------------------
+
+  - it: sets the traffic fields on a LoadBalancer bucketweb service
+    template: bucket/service.yaml
+    set:
+      bucket.bucketweb.enabled: true
+      bucket.bucketweb.service.type: LoadBalancer
+      bucket.bucketweb.service.externalTrafficPolicy: Local
+      bucket.bucketweb.service.loadBalancerClass: service.k8s.aws/nlb
+      bucket.bucketweb.service.loadBalancerSourceRanges: [10.0.0.0/8]
+    asserts:
+      - equal:
+          path: spec.externalTrafficPolicy
+          value: Local
+      - equal:
+          path: spec.loadBalancerClass
+          value: service.k8s.aws/nlb
+      - equal:
+          path: spec.loadBalancerSourceRanges
+          value:
+            - 10.0.0.0/8
+
+  # -- Bucket-replicate --------------------------------------------
+
+  - it: sets the traffic fields on a LoadBalancer bucket-replicate service
+    template: bucket-replicate/service.yaml
+    set:
+      bucketReplicate.enabled: true
+      bucketReplicate.service.type: LoadBalancer
+      bucketReplicate.service.externalTrafficPolicy: Local
+      bucketReplicate.service.loadBalancerClass: service.k8s.aws/nlb
+      bucketReplicate.service.loadBalancerSourceRanges: [10.0.0.0/8]
+    asserts:
+      - equal:
+          path: spec.externalTrafficPolicy
+          value: Local
+      - equal:
+          path: spec.loadBalancerClass
+          value: service.k8s.aws/nlb
+      - equal:
+          path: spec.loadBalancerSourceRanges
+          value:
+            - 10.0.0.0/8
+
+  # -- Compactor ---------------------------------------------------
+
+  - it: sets the traffic fields on a LoadBalancer compactor service
+    template: compactor/service.yaml
+    set:
+      compactor.enabled: true
+      compactor.service.type: LoadBalancer
+      compactor.service.externalTrafficPolicy: Local
+      compactor.service.loadBalancerClass: service.k8s.aws/nlb
+      compactor.service.loadBalancerSourceRanges: [10.0.0.0/8]
+    asserts:
+      - equal:
+          path: spec.externalTrafficPolicy
+          value: Local
+      - equal:
+          path: spec.loadBalancerClass
+          value: service.k8s.aws/nlb
+      - equal:
+          path: spec.loadBalancerSourceRanges
+          value:
+            - 10.0.0.0/8
+
+  # -- Query -------------------------------------------------------
+
+  - it: sets the traffic fields on a LoadBalancer query service
+    template: query/service.yaml
+    set:
+      query.enabled: true
+      query.service.type: LoadBalancer
+      query.service.externalTrafficPolicy: Local
+      query.service.loadBalancerClass: service.k8s.aws/nlb
+      query.service.loadBalancerSourceRanges: [10.0.0.0/8]
+    asserts:
+      - equal:
+          path: spec.externalTrafficPolicy
+          value: Local
+      - equal:
+          path: spec.loadBalancerClass
+          value: service.k8s.aws/nlb
+      - equal:
+          path: spec.loadBalancerSourceRanges
+          value:
+            - 10.0.0.0/8
+
+  - it: sets only externalTrafficPolicy on a NodePort query service
+    template: query/service.yaml
+    set:
+      query.enabled: true
+      query.service.type: NodePort
+      query.service.externalTrafficPolicy: Local
+      query.service.loadBalancerClass: service.k8s.aws/nlb
+      query.service.loadBalancerSourceRanges: [10.0.0.0/8]
+    asserts:
+      - equal:
+          path: spec.externalTrafficPolicy
+          value: Local
+      - notExists:
+          path: spec.loadBalancerClass
+      - notExists:
+          path: spec.loadBalancerSourceRanges
+
+  - it: ignores the traffic fields on a ClusterIP query service
+    template: query/service.yaml
+    set:
+      query.enabled: true
+      query.service.externalTrafficPolicy: Local
+      query.service.loadBalancerClass: service.k8s.aws/nlb
+      query.service.loadBalancerSourceRanges: [10.0.0.0/8]
+    asserts:
+      - notExists:
+          path: spec.externalTrafficPolicy
+      - notExists:
+          path: spec.loadBalancerClass
+      - notExists:
+          path: spec.loadBalancerSourceRanges
+
+  - it: omits the traffic fields on the query service by default
+    template: query/service.yaml
+    set:
+      query.enabled: true
+    asserts:
+      - notExists:
+          path: spec.externalTrafficPolicy
+      - notExists:
+          path: spec.loadBalancerClass
+      - notExists:
+          path: spec.loadBalancerSourceRanges
+
+  # -- Query-frontend ----------------------------------------------
+
+  - it: sets the traffic fields on a LoadBalancer query-frontend service
+    template: query-frontend/service.yaml
+    set:
+      queryFrontend.enabled: true
+      queryFrontend.service.type: LoadBalancer
+      queryFrontend.service.externalTrafficPolicy: Local
+      queryFrontend.service.loadBalancerClass: service.k8s.aws/nlb
+      queryFrontend.service.loadBalancerSourceRanges: [10.0.0.0/8]
+    asserts:
+      - equal:
+          path: spec.externalTrafficPolicy
+          value: Local
+      - equal:
+          path: spec.loadBalancerClass
+          value: service.k8s.aws/nlb
+      - equal:
+          path: spec.loadBalancerSourceRanges
+          value:
+            - 10.0.0.0/8
+
+  # -- Storegateway ------------------------------------------------
+
+  - it: sets the traffic fields on a LoadBalancer storegateway service
+    template: storegateway/service.yaml
+    set:
+      storegateway.enabled: true
+      storegateway.service.type: LoadBalancer
+      storegateway.service.externalTrafficPolicy: Local
+      storegateway.service.loadBalancerClass: service.k8s.aws/nlb
+      storegateway.service.loadBalancerSourceRanges: [10.0.0.0/8]
+    asserts:
+      - equal:
+          path: spec.externalTrafficPolicy
+          value: Local
+      - equal:
+          path: spec.loadBalancerClass
+          value: service.k8s.aws/nlb
+      - equal:
+          path: spec.loadBalancerSourceRanges
+          value:
+            - 10.0.0.0/8
+
+  - it: keeps the headless sharded storegateway aggregate service ClusterIP
+    template: storegateway/service.yaml
+    documentIndex: 0
+    set:
+      storegateway.enabled: true
+      storegateway.sharded.enabled: true
+      storegateway.sharded.hashPartitioning.shards: 2
+      storegateway.service.type: LoadBalancer
+      storegateway.service.loadBalancerSourceRanges: [10.0.0.0/8]
+    asserts:
+      - equal:
+          path: spec.type
+          value: ClusterIP
+      - equal:
+          path: spec.clusterIP
+          value: None
+      - notExists:
+          path: spec.loadBalancerSourceRanges
+
+  - it: sets the traffic fields on the per-shard storegateway services
+    template: storegateway/service.yaml
+    documentIndex: 1
+    set:
+      storegateway.enabled: true
+      storegateway.sharded.enabled: true
+      storegateway.sharded.hashPartitioning.shards: 2
+      storegateway.service.type: LoadBalancer
+      storegateway.service.loadBalancerClass: service.k8s.aws/nlb
+      storegateway.service.loadBalancerSourceRanges: [10.0.0.0/8]
+    asserts:
+      - equal:
+          path: spec.type
+          value: LoadBalancer
+      - equal:
+          path: spec.loadBalancerClass
+          value: service.k8s.aws/nlb
+      - equal:
+          path: spec.loadBalancerSourceRanges
+          value:
+            - 10.0.0.0/8
+
+  # -- Receive -----------------------------------------------------
+
+  - it: sets the traffic fields on a LoadBalancer receive service
+    template: receive/service.yaml
+    documentIndex: 0
+    set:
+      receive.enabled: true
+      receive.service.type: LoadBalancer
+      receive.service.externalTrafficPolicy: Local
+      receive.service.loadBalancerClass: service.k8s.aws/nlb
+      receive.service.loadBalancerSourceRanges: [10.0.0.0/8]
+    asserts:
+      - equal:
+          path: spec.externalTrafficPolicy
+          value: Local
+      - equal:
+          path: spec.loadBalancerClass
+          value: service.k8s.aws/nlb
+      - equal:
+          path: spec.loadBalancerSourceRanges
+          value:
+            - 10.0.0.0/8
+
+  - it: never sets the traffic fields on the receive headless service
+    template: receive/service.yaml
+    documentIndex: 1
+    set:
+      receive.enabled: true
+      receive.service.type: LoadBalancer
+      receive.service.externalTrafficPolicy: Local
+      receive.service.loadBalancerClass: service.k8s.aws/nlb
+      receive.service.loadBalancerSourceRanges: [10.0.0.0/8]
+    asserts:
+      - equal:
+          path: spec.clusterIP
+          value: None
+      - notExists:
+          path: spec.externalTrafficPolicy
+      - notExists:
+          path: spec.loadBalancerClass
+      - notExists:
+          path: spec.loadBalancerSourceRanges
+
+  # -- Receive router ----------------------------------------------
+
+  - it: sets the traffic fields on a LoadBalancer receive router service
+    template: receive/split/router-service.yaml
+    values:
+      - _split_defaults.yaml
+    set:
+      receive.router.service.type: LoadBalancer
+      receive.router.service.externalTrafficPolicy: Local
+      receive.router.service.loadBalancerClass: service.k8s.aws/nlb
+      receive.router.service.loadBalancerSourceRanges: [10.0.0.0/8]
+    asserts:
+      - equal:
+          path: spec.externalTrafficPolicy
+          value: Local
+      - equal:
+          path: spec.loadBalancerClass
+          value: service.k8s.aws/nlb
+      - equal:
+          path: spec.loadBalancerSourceRanges
+          value:
+            - 10.0.0.0/8
+
+  # -- Ruler -------------------------------------------------------
+
+  - it: sets the traffic fields on a LoadBalancer ruler service
+    template: ruler/service.yaml
+    documentIndex: 0
+    set:
+      ruler.enabled: true
+      ruler.service.type: LoadBalancer
+      ruler.service.externalTrafficPolicy: Local
+      ruler.service.loadBalancerClass: service.k8s.aws/nlb
+      ruler.service.loadBalancerSourceRanges: [10.0.0.0/8]
+    asserts:
+      - equal:
+          path: spec.externalTrafficPolicy
+          value: Local
+      - equal:
+          path: spec.loadBalancerClass
+          value: service.k8s.aws/nlb
+      - equal:
+          path: spec.loadBalancerSourceRanges
+          value:
+            - 10.0.0.0/8
+
+  - it: never sets the traffic fields on the ruler headless service
+    template: ruler/service.yaml
+    documentIndex: 1
+    set:
+      ruler.enabled: true
+      ruler.service.type: LoadBalancer
+      ruler.service.externalTrafficPolicy: Local
+      ruler.service.loadBalancerClass: service.k8s.aws/nlb
+      ruler.service.loadBalancerSourceRanges: [10.0.0.0/8]
+    asserts:
+      - equal:
+          path: spec.clusterIP
+          value: None
+      - notExists:
+          path: spec.externalTrafficPolicy
+      - notExists:
+          path: spec.loadBalancerClass
+      - notExists:
+          path: spec.loadBalancerSourceRanges

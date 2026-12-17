@@ -1,6 +1,7 @@
 {{- if and .Values.compactor.enabled (not .Values.compactor.cronJob.enabled) (or .Values.compactor.pdb.enabled .Values.global.pdb.enabled) }}
 {{- $minAvail := .Values.compactor.pdb.minAvailable | default .Values.global.pdb.minAvailable -}}
 {{- $maxUnavail := .Values.compactor.pdb.maxUnavailable | default .Values.global.pdb.maxUnavailable -}}
+{{- $unhealthyEviction := .Values.compactor.pdb.unhealthyPodEvictionPolicy | default .Values.global.pdb.unhealthyPodEvictionPolicy -}}
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
@@ -19,5 +20,8 @@ spec:
   minAvailable: {{ $minAvail }}
   {{- else if $maxUnavail }}
   maxUnavailable: {{ $maxUnavail }}
+  {{- end }}
+  {{- with $unhealthyEviction }}
+  unhealthyPodEvictionPolicy: {{ . }}
   {{- end }}
 {{- end }}
