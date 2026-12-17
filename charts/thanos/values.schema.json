@@ -4271,6 +4271,15 @@
           "title": "replicaLabels",
           "type": "array"
         },
+        "selectorLabels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Labels this Query advertises on its Info endpoint, one `--selector-label` flag per entry.",
+          "required": [],
+          "title": "selectorLabels",
+          "type": "object"
+        },
         "resources": {
           "additionalProperties": true,
           "description": "Resource requests and limits for the Query container.",
@@ -4334,6 +4343,22 @@
                 "integer",
                 "null"
               ]
+            },
+            "headless": {
+              "additionalProperties": false,
+              "description": "Headless Service exposing the gRPC Store API.",
+              "properties": {
+                "enabled": {
+                  "default": false,
+                  "description": "Render `<query>-headless`, a headless Service exposing the gRPC Store API, so a Query fronting this one can resolve every pod with `dns+` or `dnssrv+`.",
+                  "required": [],
+                  "title": "enabled",
+                  "type": "boolean"
+                }
+              },
+              "required": [],
+              "title": "headless",
+              "type": "object"
             }
           },
           "required": [
@@ -4341,7 +4366,8 @@
             "httpPort",
             "grpcPort",
             "annotations",
-            "labels"
+            "labels",
+            "headless"
           ],
           "title": "service",
           "type": "object"
@@ -8679,6 +8705,13 @@
           "title": "httpRoute",
           "type": "object"
         },
+        "indexCacheConfig": {
+          "default": "",
+          "description": "Optional index cache configuration (IN-MEMORY, Memcached or Redis),\npassed as `--index-cache.config-file`. Empty keeps the Thanos default,\nan in-memory cache. Provide as an inline YAML string; it goes through\n`tpl`. A change rolls the pods. See https://thanos.io/tip/components/store.md/#index-cache",
+          "required": [],
+          "title": "indexCacheConfig",
+          "type": "string"
+        },
         "ingress": {
           "additionalProperties": true,
           "description": "Kubernetes Ingress configuration for the Store Gateway endpoint.",
@@ -9441,6 +9474,13 @@
               "title": "grpcPort",
               "type": "integer"
             },
+            "headless": {
+              "default": false,
+              "description": "Make the Store Gateway Service headless (`clusterIP: None`) even when sharding is disabled, so DNS-SRV discovery resolves every replica. Requires `type: ClusterIP`; node ports are then ignored. Sharded mode is always headless.",
+              "required": [],
+              "title": "headless",
+              "type": "boolean"
+            },
             "httpPort": {
               "default": 10902,
               "description": "HTTP port exposed by the Store Gateway Service.",
@@ -9718,6 +9758,7 @@
         "autoscaling",
         "persistence",
         "cachingBucketConfig",
+        "indexCacheConfig",
         "resources",
         "extraArgs",
         "podSecurityContext",

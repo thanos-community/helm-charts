@@ -1516,6 +1516,12 @@ query:
     # -- Extra labels for the Query Service.
     # @default -- {}
     labels: {}
+    # Headless Service exposing the gRPC Store API.
+    headless:
+      # -- Render `<query>-headless`, a headless Service exposing the gRPC Store
+      # API, so a Query fronting this one can resolve every pod with `dns+` or
+      # `dnssrv+` and spread its requests across them.
+      enabled: false
 
   # Kubernetes Ingress configuration for the Query endpoint.
   ingress:
@@ -1720,6 +1726,15 @@ query:
     - prometheus_replica
     - receive_replica
     - ruler_replica
+
+  # -- Labels this Query advertises on its Info endpoint, one `--selector-label`
+  # flag per entry. A Query that fans out to this one skips it for queries whose
+  # matchers exclude these values. Set them only when every series behind this
+  # Query carries them, or the extra series are hidden from those queries.
+  # @default -- {}
+  selectorLabels: {}
+  # selectorLabels:
+  #   dc: europe-west4-1
 
   # Additional CLI arguments appended to the `thanos query` command.
   extraArgs:
@@ -2305,6 +2320,14 @@ storegateway:
   service:
     # -- Kubernetes Service type for the Store Gateway.
     type: ClusterIP
+    # -- Make the Store Gateway Service headless (`clusterIP: None`) even when
+    # sharding is disabled, so DNS-SRV discovery (`dnssrv+_grpc._tcp`, as used
+    # by Query's autogen endpoints or by a Query outside this release) resolves
+    # every replica instead of the single cluster IP. Requires `type: ClusterIP`;
+    # node ports are then ignored. Sharded mode is always headless.
+    # `spec.clusterIP` is immutable: switching an existing release to or from
+    # headless requires deleting the Service so that it is recreated.
+    headless: false
     # -- gRPC Store API port exposed by the Store Gateway Service.
     grpcPort: 10901
     # -- HTTP port exposed by the Store Gateway Service.
@@ -2503,6 +2526,12 @@ storegateway:
   # object store to reduce the number of object store API calls.
   # Provide as an inline YAML string. See https://thanos.io/tip/components/store.md/#caching-bucket
   cachingBucketConfig: ""
+
+  # -- Optional index cache configuration (IN-MEMORY, Memcached or Redis),
+  # passed as `--index-cache.config-file`. Empty keeps the Thanos default,
+  # an in-memory cache. Provide as an inline YAML string; it goes through
+  # `tpl`. A change rolls the pods. See https://thanos.io/tip/components/store.md/#index-cache
+  indexCacheConfig: ""
 
   # -- Resource requests and limits for the Store Gateway container.
   # @default -- {}
