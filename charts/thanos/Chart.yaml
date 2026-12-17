@@ -2,7 +2,7 @@ apiVersion: v2
 name: thanos
 description: A helm chart to setup Thanos on Kubernetes, a highly available Prometheus setup with long term storage capabilities.
 type: application
-version: 0.62.0
+version: 0.63.0
 appVersion: "v0.42.5"
 keywords:
   - thanos
@@ -52,6 +52,6 @@ annotations:
       url: https://cloud-native.slack.com/archives/CL25937SP
   artifacthub.io/changes: |
     - kind: added
-      description: externalTrafficPolicy, loadBalancerClass and loadBalancerSourceRanges on the Service of every component (bucketweb, bucket replicate, compactor, query, query frontend, store gateway, receive, receive router and ruler), through the shared thanos.serviceTrafficFields helper. Each field is rendered only on the Service types Kubernetes accepts it on, externalTrafficPolicy on NodePort and LoadBalancer, the other two on LoadBalancer, so a ClusterIP Service renders as before. Headless Services are left untouched
-    - kind: fixed
-      description: A sharded Store Gateway with service.type LoadBalancer or NodePort rendered its headless aggregate Service with that type and clusterIP None, which the API server rejects. The aggregate Service is now always ClusterIP while headless; service.type and the traffic fields apply to the per-shard Services
+      description: global.autoGomemlimit.enabled and global.autoGomemlimit.ratio pass --enable-auto-gomemlimit and --auto-gomemlimit.ratio to every Thanos container, so Go's soft memory limit follows the container memory limit
+    - kind: added
+      description: <component>.autoGomemlimit (enabled, ratio) on bucketweb, bucket-replicate, compactor, query, query-frontend, storegateway, receive, receive.ingester, receive.router and ruler, overriding the global setting; a null enabled or an empty ratio inherits it

@@ -62,6 +62,9 @@ spec:
       {{- end }}
       {{- end }}
       {{- end }}
+      {{- range (include "thanos.autoGomemlimitArgs" (dict "root" . "cfg" .Values.compactor) | fromYamlArray) }}
+        - {{ . | quote }}
+      {{- end }}
       {{- range .Values.compactor.extraArgs }}
         - {{ . | quote }}
       {{- end }}
