@@ -33,3 +33,31 @@ spec:
   selector:
     {{- include "thanos.selectorLabels" (dict "root" $ "component" "query") | nindent 4 }}
 {{- end }}
+{{- if and .Values.query.enabled .Values.query.service.headless.enabled }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "thanos.compName" (list . "query") }}-headless
+  namespace: {{ include "thanos.namespace" . }}
+  labels:
+    app.kubernetes.io/component: query
+    {{- include "thanos.labels" . | nindent 4 }}
+    {{- with .Values.query.service.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  annotations:
+    {{- include "thanos.annotations" (dict "Values" .Values "component" "query") | nindent 4 }}
+    {{- with .Values.query.service.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  clusterIP: None
+  type: ClusterIP
+  ports:
+    - name: grpc
+      port: {{ .Values.query.service.grpcPort }}
+      targetPort: grpc
+  selector:
+    {{- include "thanos.selectorLabels" (dict "root" $ "component" "query") | nindent 4 }}
+{{- end }}

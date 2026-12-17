@@ -1494,6 +1494,12 @@ query:
     # -- Extra labels for the Query Service.
     # @default -- {}
     labels: {}
+    # Headless Service exposing the gRPC Store API.
+    headless:
+      # -- Render `<query>-headless`, a headless Service exposing the gRPC Store
+      # API, so a Query fronting this one can resolve every pod with `dns+` or
+      # `dnssrv+` and spread its requests across them.
+      enabled: false
 
   # Kubernetes Ingress configuration for the Query endpoint.
   ingress:
