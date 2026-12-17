@@ -45,6 +45,9 @@ spec:
       {{- with .Values.compactor.retention.resolution1h }}
         - --retention.resolution-1h={{ . }}
       {{- end }}
+      {{- with include "thanos.logLevelArg" (dict "logLevel" .Values.compactor.logLevel "extraArgs" .Values.compactor.extraArgs) }}
+        - {{ . | quote }}
+      {{- end }}
       {{- with .Values.compactor.deduplication }}
       {{- if .enabled }}
       {{- if not .replicaLabels }}
