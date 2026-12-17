@@ -1,4 +1,9 @@
 {{- if .Values.storegateway.enabled }}
+{{- $sharded := eq (include "thanos.storegateway.sharded" .) "true" }}
+{{- $headless := or $sharded .Values.storegateway.service.headless }}
+{{- if and .Values.storegateway.service.headless (ne .Values.storegateway.service.type "ClusterIP") }}
+{{- fail (printf "storegateway.service.headless requires storegateway.service.type ClusterIP, got %s" .Values.storegateway.service.type) }}
+{{- end }}
 apiVersion: v1
 kind: Service
 metadata:
@@ -17,7 +22,7 @@ metadata:
     {{- end }}
 spec:
   type: {{ .Values.storegateway.service.type }}
-  {{- if eq (include "thanos.storegateway.sharded" .) "true" }}
+  {{- if $headless }}
   # Headless so that the Query DNS-SRV discovery (dnssrv+_grpc._tcp) resolves
   # every shard pod individually and fans out across all shards.
   clusterIP: None
@@ -29,7 +34,7 @@ spec:
     - name: http
       port: {{ .Values.storegateway.service.httpPort }}
       targetPort: http
-      {{- if ne (include "thanos.storegateway.sharded" .) "true" }}
+      {{- if not $headless }}
       {{- with .Values.storegateway.service.httpNodePort }}
       nodePort: {{ . }}
       {{- end }}
@@ -37,7 +42,7 @@ spec:
     - name: grpc
       port: {{ .Values.storegateway.service.grpcPort }}
       targetPort: grpc
-      {{- if ne (include "thanos.storegateway.sharded" .) "true" }}
+      {{- if not $headless }}
       {{- with .Values.storegateway.service.grpcNodePort }}
       nodePort: {{ . }}
       {{- end }}

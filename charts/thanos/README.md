@@ -1280,6 +1280,7 @@ The table below documents all available values. Top-level keys group settings by
 | query.replicaLabels[1] | string | `"receive_replica"` |  |
 | query.replicaLabels[2] | string | `"ruler_replica"` |  |
 | query.resources | object | {} | Resource requests and limits for the Query container. |
+| query.selectorLabels | object | {} | Labels this Query advertises on its Info endpoint, one `--selector-label` flag per entry. A Query that fans out to this one skips it for queries whose matchers exclude these values. Set them only when every series behind this Query carries them, or the extra series are hidden from those queries. |
 | query.service.annotations | object | {} | Extra annotations for the Query Service. |
 | query.service.grpcNodePort | string | `null` (allocated by Kubernetes) | Static node port for the Query gRPC port. |
 | query.service.grpcPort | int | `10901` | gRPC Store API port exposed by the Query Service. |
@@ -1776,6 +1777,7 @@ The table below documents all available values. Top-level keys group settings by
 | storegateway.httpRoute.matches | list | [] | Gateway matches for the Store Gateway HTTPRoute rules. |
 | storegateway.httpRoute.parentRefs | list | [] | Gateway parentRefs for the Store Gateway HTTPRoute. |
 | storegateway.httpRoute.timeouts | object | {} | Timeouts for the Store Gateway HTTPRoute rule (Gateway API HTTPRouteTimeouts). |
+| storegateway.indexCacheConfig | string | `""` | Optional index cache configuration (IN-MEMORY, Memcached or Redis), passed as `--index-cache.config-file`. Empty keeps the Thanos default, an in-memory cache. Provide as an inline YAML string; it goes through `tpl`. A change rolls the pods. See https://thanos.io/tip/components/store.md/#index-cache |
 | storegateway.ingress.annotations | object | {} | Deprecated. Use `storegateway.ingress.http.annotations` instead. |
 | storegateway.ingress.className | string | `""` | Deprecated. Use `storegateway.ingress.http.className` instead. |
 | storegateway.ingress.enabled | bool | `false` | Deprecated. Use `storegateway.ingress.http.enabled` instead. |
@@ -1840,6 +1842,7 @@ The table below documents all available values. Top-level keys group settings by
 | storegateway.service.annotations | object | {} | Extra annotations for the Store Gateway Service. |
 | storegateway.service.grpcNodePort | string | `null` (allocated by Kubernetes) | Static node port for the Store Gateway gRPC port. Ignored when sharding is enabled. |
 | storegateway.service.grpcPort | int | `10901` | gRPC Store API port exposed by the Store Gateway Service. |
+| storegateway.service.headless | bool | `false` | Make the Store Gateway Service headless (`clusterIP: None`) even when sharding is disabled, so DNS-SRV discovery (`dnssrv+_grpc._tcp`, as used by Query's autogen endpoints or by a Query outside this release) resolves every replica instead of the single cluster IP. Requires `type: ClusterIP`; node ports are then ignored. Sharded mode is always headless. `spec.clusterIP` is immutable: switching an existing release to or from headless requires deleting the Service so that it is recreated. |
 | storegateway.service.httpNodePort | string | `null` (allocated by Kubernetes) | Static node port for the Store Gateway HTTP port. Ignored when sharding is enabled, because the aggregate Service is headless then and the per-shard Services cannot share a single node port. Only honoured when `type` is NodePort or LoadBalancer; null lets Kubernetes allocate one from the node-port range. |
 | storegateway.service.httpPort | int | `10902` | HTTP port exposed by the Store Gateway Service. |
 | storegateway.service.labels | object | {} | Extra labels for the Store Gateway Service. |
