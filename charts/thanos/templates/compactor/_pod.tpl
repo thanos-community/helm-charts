@@ -48,6 +48,20 @@ spec:
       {{- with include "thanos.logLevelArg" (dict "logLevel" .Values.compactor.logLevel "extraArgs" .Values.compactor.extraArgs) }}
         - {{ . | quote }}
       {{- end }}
+      {{- with .Values.compactor.deduplication }}
+      {{- if .enabled }}
+      {{- if not .replicaLabels }}
+      {{- fail "compactor.deduplication.replicaLabels must list at least one label when compactor.deduplication.enabled is true" }}
+      {{- end }}
+        - --compact.enable-vertical-compaction
+      {{- range .replicaLabels }}
+        - --deduplication.replica-label={{ . }}
+      {{- end }}
+      {{- with .func }}
+        - --deduplication.func={{ . }}
+      {{- end }}
+      {{- end }}
+      {{- end }}
       {{- range .Values.compactor.extraArgs }}
         - {{ . | quote }}
       {{- end }}

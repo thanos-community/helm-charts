@@ -82,6 +82,45 @@ tests:
           path: spec.template.spec.containers[0].args
           content: --query.replica-label=thanos_replica
 
+  - it: passes selector labels as CLI args
+    template: query/deployment.yaml
+    set:
+      query.enabled: true
+      query.selectorLabels:
+        k8s_cluster_name: prod-1
+        dc: europe-west4-1
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --selector-label=dc="europe-west4-1"
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --selector-label=k8s_cluster_name="prod-1"
+
+  - it: keeps selector label values with YAML special characters intact
+    template: query/deployment.yaml
+    set:
+      query.enabled: true
+      query.selectorLabels:
+        a: "x: y"
+        b: "p #q"
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: '--selector-label=a="x: y"'
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: '--selector-label=b="p #q"'
+
+  - it: renders no selector label by default
+    template: query/deployment.yaml
+    set:
+      query.enabled: true
+    asserts:
+      - notMatchRegex:
+          path: spec.template.spec.containers[0].args[*]
+          pattern: ^--selector-label=
+
   - it: sets default replica labels when nothing is specified
     template: query/deployment.yaml
     set:
@@ -1373,3 +1412,60 @@ tests:
       - equal:
           path: metadata.name
           value: RELEASE-NAME-thanos-query
+
+  - it: renders no headless query service by default
+    template: query/service.yaml
+    set:
+      query.enabled: true
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-thanos-query
+
+  - it: renders a headless query service exposing only grpc when enabled
+    template: query/service.yaml
+    set:
+      query.enabled: true
+      query.service.headless.enabled: true
+      query.service.grpcPort: 10902
+    documentIndex: 1
+    asserts:
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-thanos-query-headless
+      - equal:
+          path: spec.clusterIP
+          value: None
+      - equal:
+          path: spec.ports
+          value:
+            - name: grpc
+              port: 10902
+              targetPort: grpc
+      - equal:
+          path: spec.selector["app.kubernetes.io/component"]
+          value: query
+
+  - it: keeps the regular query service unchanged when the headless one is enabled
+    template: query/service.yaml
+    set:
+      query.enabled: true
+      query.service.headless.enabled: true
+    documentIndex: 0
+    asserts:
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-thanos-query
+      - notExists:
+          path: spec.clusterIP
+
+  - it: renders no headless query service when query is disabled
+    template: query/service.yaml
+    set:
+      query.enabled: false
+      query.service.headless.enabled: true
+    asserts:
+      - hasDocuments:
+          count: 0

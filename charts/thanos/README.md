@@ -1,6 +1,6 @@
 # Thanos Helm Chart
 
-![Version: 0.59.0](https://img.shields.io/badge/Version-0.59.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.42.5](https://img.shields.io/badge/AppVersion-v0.42.5-informational?style=flat-square)
+![Version: 0.60.0](https://img.shields.io/badge/Version-0.60.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.42.5](https://img.shields.io/badge/AppVersion-v0.42.5-informational?style=flat-square)
 
 <p align="center"><img src="../../docs/imgs/thanos_logo_full.svg" alt="Thanos Logo" width="300"/></p>
 
@@ -990,6 +990,9 @@ The table below documents all available values. Top-level keys group settings by
 | compactor.cronJob.successfulJobsHistoryLimit | int | `1` | Number of successful finished Jobs to keep. |
 | compactor.cronJob.suspend | bool | `false` | Suspend the schedule without deleting the CronJob. |
 | compactor.cronJob.timeZone | string | `""` | Time zone of the schedule (CronJob `spec.timeZone`). Empty uses the kube-controller-manager time zone. |
+| compactor.deduplication.enabled | bool | `false` | Enable vertical compaction and deduplication of the blocks that differ only by `replicaLabels` (--compact.enable-vertical-compaction). |
+| compactor.deduplication.func | string | `""` | Deduplication algorithm (--deduplication.func). Empty keeps the Thanos default 1:1 merge, suited to Receive replicas; `penalty` suits Prometheus HA pairs scraping at slightly different times. |
+| compactor.deduplication.replicaLabels | list | `[]` | Labels marking the replicas to merge. Each one is rendered as a separate --deduplication.replica-label flag. Usually the same labels as `query.replicaLabels`. Required when `enabled` is true. |
 | compactor.dnsConfig | object | {} | DNS configuration for Compactor pods. Overrides global.dnsConfig. |
 | compactor.enabled | bool | `true` | Enable the Compactor StatefulSet. |
 | compactor.extraArgs | list | `[]` |  |
@@ -1280,9 +1283,11 @@ The table below documents all available values. Top-level keys group settings by
 | query.replicaLabels[1] | string | `"receive_replica"` |  |
 | query.replicaLabels[2] | string | `"ruler_replica"` |  |
 | query.resources | object | {} | Resource requests and limits for the Query container. |
+| query.selectorLabels | object | {} | Labels this Query advertises on its Info endpoint, one `--selector-label` flag per entry. A Query that fans out to this one skips it for queries whose matchers exclude these values. Set them only when every series behind this Query carries them, or the extra series are hidden from those queries. |
 | query.service.annotations | object | {} | Extra annotations for the Query Service. |
 | query.service.grpcNodePort | string | `null` (allocated by Kubernetes) | Static node port for the Query gRPC port. |
 | query.service.grpcPort | int | `10901` | gRPC Store API port exposed by the Query Service. |
+| query.service.headless.enabled | bool | `false` | Render `<query>-headless`, a headless Service exposing the gRPC Store API, so a Query fronting this one can resolve every pod with `dns+` or `dnssrv+` and spread its requests across them. |
 | query.service.httpNodePort | string | `null` (allocated by Kubernetes) | Static node port for the Query HTTP port. Only honoured when `type` is NodePort or LoadBalancer; null lets Kubernetes allocate one from the node-port range. |
 | query.service.httpPort | int | `9090` | HTTP/PromQL port exposed by the Query Service. |
 | query.service.labels | object | {} | Extra labels for the Query Service. |
@@ -1775,6 +1780,7 @@ The table below documents all available values. Top-level keys group settings by
 | storegateway.httpRoute.matches | list | [] | Gateway matches for the Store Gateway HTTPRoute rules. |
 | storegateway.httpRoute.parentRefs | list | [] | Gateway parentRefs for the Store Gateway HTTPRoute. |
 | storegateway.httpRoute.timeouts | object | {} | Timeouts for the Store Gateway HTTPRoute rule (Gateway API HTTPRouteTimeouts). |
+| storegateway.indexCacheConfig | string | `""` | Optional index cache configuration (IN-MEMORY, Memcached or Redis), passed as `--index-cache.config-file`. Empty keeps the Thanos default, an in-memory cache. Provide as an inline YAML string; it goes through `tpl`. A change rolls the pods. See https://thanos.io/tip/components/store.md/#index-cache |
 | storegateway.ingress.annotations | object | {} | Deprecated. Use `storegateway.ingress.http.annotations` instead. |
 | storegateway.ingress.className | string | `""` | Deprecated. Use `storegateway.ingress.http.className` instead. |
 | storegateway.ingress.enabled | bool | `false` | Deprecated. Use `storegateway.ingress.http.enabled` instead. |
@@ -1839,6 +1845,7 @@ The table below documents all available values. Top-level keys group settings by
 | storegateway.service.annotations | object | {} | Extra annotations for the Store Gateway Service. |
 | storegateway.service.grpcNodePort | string | `null` (allocated by Kubernetes) | Static node port for the Store Gateway gRPC port. Ignored when sharding is enabled. |
 | storegateway.service.grpcPort | int | `10901` | gRPC Store API port exposed by the Store Gateway Service. |
+| storegateway.service.headless | bool | `false` | Make the Store Gateway Service headless (`clusterIP: None`) even when sharding is disabled, so DNS-SRV discovery (`dnssrv+_grpc._tcp`, as used by Query's autogen endpoints or by a Query outside this release) resolves every replica instead of the single cluster IP. Requires `type: ClusterIP`; node ports are then ignored. Sharded mode is always headless. `spec.clusterIP` is immutable: switching an existing release to or from headless requires deleting the Service so that it is recreated. |
 | storegateway.service.httpNodePort | string | `null` (allocated by Kubernetes) | Static node port for the Store Gateway HTTP port. Ignored when sharding is enabled, because the aggregate Service is headless then and the per-shard Services cannot share a single node port. Only honoured when `type` is NodePort or LoadBalancer; null lets Kubernetes allocate one from the node-port range. |
 | storegateway.service.httpPort | int | `10902` | HTTP port exposed by the Store Gateway Service. |
 | storegateway.service.labels | object | {} | Extra labels for the Store Gateway Service. |
