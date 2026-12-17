@@ -45,6 +45,20 @@ spec:
       {{- with .Values.compactor.retention.resolution1h }}
         - --retention.resolution-1h={{ . }}
       {{- end }}
+      {{- with .Values.compactor.deduplication }}
+      {{- if .enabled }}
+      {{- if not .replicaLabels }}
+      {{- fail "compactor.deduplication.replicaLabels must list at least one label when compactor.deduplication.enabled is true" }}
+      {{- end }}
+        - --compact.enable-vertical-compaction
+      {{- range .replicaLabels }}
+        - --deduplication.replica-label={{ . }}
+      {{- end }}
+      {{- with .func }}
+        - --deduplication.func={{ . }}
+      {{- end }}
+      {{- end }}
+      {{- end }}
       {{- range .Values.compactor.extraArgs }}
         - {{ . | quote }}
       {{- end }}

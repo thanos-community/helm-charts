@@ -2,7 +2,7 @@ apiVersion: v2
 name: thanos
 description: A helm chart to setup Thanos on Kubernetes, a highly available Prometheus setup with long term storage capabilities.
 type: application
-version: 0.58.0
+version: 0.59.0
 appVersion: "v0.42.5"
 keywords:
   - thanos
@@ -52,4 +52,4 @@ annotations:
       url: https://cloud-native.slack.com/archives/CL25937SP
   artifacthub.io/changes: |
     - kind: added
-      description: "query.service.headless.enabled renders <query>-headless, a headless Service exposing the gRPC Store API, so a Query fronting this one can resolve every pod with dns+ or dnssrv+ and spread its requests. Off by default"
+      description: compactor.deduplication (enabled, replicaLabels, func) renders --compact.enable-vertical-compaction, one --deduplication.replica-label per label and --deduplication.func, so replica blocks are merged without listing these flags in compactor.extraArgs

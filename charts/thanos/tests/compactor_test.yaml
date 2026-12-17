@@ -152,6 +152,77 @@ tests:
           content: "--retention.resolution-raw="
           any: true
 
+  # -- Deduplication ---------------------------------------------------
+
+  - it: renders no deduplication flag by default
+    template: compactor/statefulset.yaml
+    set:
+      compactor.enabled: true
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: --compact.enable-vertical-compaction
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: "--deduplication."
+          any: true
+
+  - it: renders vertical compaction and one flag per replica label when deduplication is enabled
+    template: compactor/statefulset.yaml
+    set:
+      compactor.enabled: true
+      compactor.deduplication.enabled: true
+      compactor.deduplication.replicaLabels:
+        - prometheus_replica
+        - receive_replica
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --compact.enable-vertical-compaction
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --deduplication.replica-label=prometheus_replica
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --deduplication.replica-label=receive_replica
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: "--deduplication.func="
+          any: true
+
+  - it: renders the deduplication algorithm when func is set
+    template: compactor/statefulset.yaml
+    set:
+      compactor.enabled: true
+      compactor.deduplication.enabled: true
+      compactor.deduplication.replicaLabels:
+        - prometheus_replica
+      compactor.deduplication.func: penalty
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --deduplication.func=penalty
+
+  - it: ignores replica labels while deduplication is disabled
+    template: compactor/statefulset.yaml
+    set:
+      compactor.enabled: true
+      compactor.deduplication.replicaLabels:
+        - prometheus_replica
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: --deduplication.replica-label=prometheus_replica
+
+  - it: fails when deduplication is enabled without replica labels
+    template: compactor/statefulset.yaml
+    set:
+      compactor.enabled: true
+      compactor.deduplication.enabled: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "compactor.deduplication.replicaLabels must list at least one label when compactor.deduplication.enabled is true"
+
   - it: always passes --wait to keep the StatefulSet pod alive
     template: compactor/statefulset.yaml
     set:
