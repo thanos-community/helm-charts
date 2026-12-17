@@ -4,6 +4,67 @@ entries:
   - annotations:
       artifacthub.io/changes: |
         - kind: added
+          description: externalTrafficPolicy, loadBalancerClass and loadBalancerSourceRanges on the Service of every component (bucketweb, bucket replicate, compactor, query, query frontend, store gateway, receive, receive router and ruler), through the shared thanos.serviceTrafficFields helper. Each field is rendered only on the Service types Kubernetes accepts it on, externalTrafficPolicy on NodePort and LoadBalancer, the other two on LoadBalancer, so a ClusterIP Service renders as before. Headless Services are left untouched
+        - kind: fixed
+          description: A sharded Store Gateway with service.type LoadBalancer or NodePort rendered its headless aggregate Service with that type and clusterIP None, which the API server rejects. The aggregate Service is now always ClusterIP while headless; service.type and the traffic fields apply to the per-shard Services
+      artifacthub.io/containsSecurityUpdates: "false"
+      artifacthub.io/images: |
+        - name: thanos
+          image: quay.io/thanos/thanos:v0.42.5
+      artifacthub.io/license: Apache-2.0
+      artifacthub.io/links: |
+        - name: Documentation
+          url: https://thanos.io/tip/thanos/getting-started.md/
+        - name: GitHub
+          url: https://github.com/thanos-io/thanos
+        - name: Slack
+          url: https://cloud-native.slack.com/archives/CL25937SP
+      artifacthub.io/operator: "false"
+      artifacthub.io/prerelease: "false"
+      artifacthub.io/signKey: |
+        fingerprint: BEAD950E9E7EBFE8CEC7E3F29D8EA313A3D349D8
+        url: https://keys.openpgp.org/vks/v1/by-fingerprint/BEAD950E9E7EBFE8CEC7E3F29D8EA313A3D349D8
+    apiVersion: v2
+    appVersion: v0.42.5
+    created: "2026-12-17T11:20:45.55489011Z"
+    dependencies:
+    - alias: kube-prometheus-stack
+      condition: kube-prometheus-stack.enabled
+      name: kube-prometheus-stack
+      repository: https://prometheus-community.github.io/helm-charts
+      version: 94.4.0
+    - condition: rustfs.enabled
+      name: rustfs
+      repository: https://charts.rustfs.com/
+      version: 1.0.7
+    description: A helm chart to setup Thanos on Kubernetes, a highly available Prometheus
+      setup with long term storage capabilities.
+    digest: 22fc236f031bde30c311067cc981dcdb7e8f2c6d4ede1f88fbf138226cc734f5
+    home: https://thanos.io/
+    icon: https://raw.githubusercontent.com/thanos-io/thanos/master/docs/img/Thanos-logo_fullmedium.png
+    keywords:
+    - thanos
+    - prometheus
+    - monitoring
+    - metrics
+    - alerting
+    - observability
+    - kube-prometheus-stack
+    kubeVersion: '>= 1.30.0-0'
+    maintainers:
+    - email: hamdi.khelil@kapheira.cloud
+      name: hamdikh
+    name: thanos
+    sources:
+    - https://github.com/thanos-community/helm-charts
+    - https://github.com/thanos-io/thanos
+    type: application
+    urls:
+    - https://github.com/thanos-community/helm-charts/releases/download/thanos-0.62.0/thanos-0.62.0.tgz
+    version: 0.62.0
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: added
           description: "global.pdb.unhealthyPodEvictionPolicy and <component>.pdb.unhealthyPodEvictionPolicy set spec.unhealthyPodEvictionPolicy on every PodDisruptionBudget (IfHealthyBudget or AlwaysAllow). The component value falls back to the global one; nothing is rendered when both are empty"
       artifacthub.io/containsSecurityUpdates: "false"
       artifacthub.io/images: |
@@ -6074,4 +6135,4 @@ entries:
     urls:
     - https://github.com/thanos-community/helm-charts/releases/download/thanos-0.2.0/thanos-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-17T11:14:52.233484514Z"
+generated: "2026-12-17T11:20:45.555211798Z"
