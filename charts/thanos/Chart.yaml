@@ -2,7 +2,7 @@ apiVersion: v2
 name: thanos
 description: A helm chart to setup Thanos on Kubernetes, a highly available Prometheus setup with long term storage capabilities.
 type: application
-version: 0.63.0
+version: 0.64.0
 appVersion: "v0.42.5"
 keywords:
   - thanos
@@ -25,7 +25,7 @@ maintainers:
 dependencies:
   - name: kube-prometheus-stack
     alias: kube-prometheus-stack
-    version: 94.4.0
+    version: 96.5.0
     repository: https://prometheus-community.github.io/helm-charts
     condition: kube-prometheus-stack.enabled
   - name: rustfs
@@ -51,7 +51,5 @@ annotations:
     - name: Slack
       url: https://cloud-native.slack.com/archives/CL25937SP
   artifacthub.io/changes: |
-    - kind: added
-      description: global.autoGomemlimit.enabled and global.autoGomemlimit.ratio pass --enable-auto-gomemlimit and --auto-gomemlimit.ratio to every Thanos container, so Go's soft memory limit follows the container memory limit
-    - kind: added
-      description: <component>.autoGomemlimit (enabled, ratio) on bucketweb, bucket-replicate, compactor, query, query-frontend, storegateway, receive, receive.ingester, receive.router and ruler, overriding the global setting; a null enabled or an empty ratio inherits it
+    - kind: changed
+      description: "Bumped the optional kube-prometheus-stack subchart from 94.4.0 to 96.5.0 (major). Only affects releases with kube-prometheus-stack.enabled; review the upstream upgrade notes before upgrading"
