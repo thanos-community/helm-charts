@@ -4,6 +4,65 @@ entries:
   - annotations:
       artifacthub.io/changes: |
         - kind: added
+          description: "global.pdb.unhealthyPodEvictionPolicy and <component>.pdb.unhealthyPodEvictionPolicy set spec.unhealthyPodEvictionPolicy on every PodDisruptionBudget (IfHealthyBudget or AlwaysAllow). The component value falls back to the global one; nothing is rendered when both are empty"
+      artifacthub.io/containsSecurityUpdates: "false"
+      artifacthub.io/images: |
+        - name: thanos
+          image: quay.io/thanos/thanos:v0.42.5
+      artifacthub.io/license: Apache-2.0
+      artifacthub.io/links: |
+        - name: Documentation
+          url: https://thanos.io/tip/thanos/getting-started.md/
+        - name: GitHub
+          url: https://github.com/thanos-io/thanos
+        - name: Slack
+          url: https://cloud-native.slack.com/archives/CL25937SP
+      artifacthub.io/operator: "false"
+      artifacthub.io/prerelease: "false"
+      artifacthub.io/signKey: |
+        fingerprint: BEAD950E9E7EBFE8CEC7E3F29D8EA313A3D349D8
+        url: https://keys.openpgp.org/vks/v1/by-fingerprint/BEAD950E9E7EBFE8CEC7E3F29D8EA313A3D349D8
+    apiVersion: v2
+    appVersion: v0.42.5
+    created: "2026-12-17T11:14:52.233321059Z"
+    dependencies:
+    - alias: kube-prometheus-stack
+      condition: kube-prometheus-stack.enabled
+      name: kube-prometheus-stack
+      repository: https://prometheus-community.github.io/helm-charts
+      version: 94.4.0
+    - condition: rustfs.enabled
+      name: rustfs
+      repository: https://charts.rustfs.com/
+      version: 1.0.7
+    description: A helm chart to setup Thanos on Kubernetes, a highly available Prometheus
+      setup with long term storage capabilities.
+    digest: f0c162baa326f23cbf9afb311e9ecd77d4ee349242b4d33fd6a8ca0b82a91752
+    home: https://thanos.io/
+    icon: https://raw.githubusercontent.com/thanos-io/thanos/master/docs/img/Thanos-logo_fullmedium.png
+    keywords:
+    - thanos
+    - prometheus
+    - monitoring
+    - metrics
+    - alerting
+    - observability
+    - kube-prometheus-stack
+    kubeVersion: '>= 1.30.0-0'
+    maintainers:
+    - email: hamdi.khelil@kapheira.cloud
+      name: hamdikh
+    name: thanos
+    sources:
+    - https://github.com/thanos-community/helm-charts
+    - https://github.com/thanos-io/thanos
+    type: application
+    urls:
+    - https://github.com/thanos-community/helm-charts/releases/download/thanos-0.61.0/thanos-0.61.0.tgz
+    version: 0.61.0
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: added
           description: "compactor.logLevel and query.logLevel (default info) render --log.level independently of extraArgs, so overriding extraArgs no longer drops the log level. The flag is omitted when extraArgs already carries --log.level. The compactor's default extraArgs is now empty (the removed --log.format=logfmt and --consistency-delay=30m are Thanos defaults), so its pods roll once on upgrade with no change in behaviour"
       artifacthub.io/containsSecurityUpdates: "false"
       artifacthub.io/images: |
@@ -6015,4 +6074,4 @@ entries:
     urls:
     - https://github.com/thanos-community/helm-charts/releases/download/thanos-0.2.0/thanos-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-17T11:06:51.919524503Z"
+generated: "2026-12-17T11:14:52.233484514Z"
