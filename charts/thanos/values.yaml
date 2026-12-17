@@ -456,6 +456,10 @@ global:
     # -- (int or string) Maximum number of unavailable pods during a disruption.
     # Cannot be set at the same time as minAvailable.
     maxUnavailable: ""
+    # -- Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.
+    # `AlwaysAllow` lets a node drain evict pods that are not Ready even when the budget
+    # is exhausted. Empty keeps the Kubernetes default (`IfHealthyBudget`).
+    unhealthyPodEvictionPolicy: ""
 
 # ======================================================================
 # Bucket component
@@ -791,6 +795,9 @@ bucket:
       minAvailable: ""
       # -- (int or string) Maximum unavailable Bucketweb pods during a disruption.
       maxUnavailable: ""
+      # -- Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.
+      # Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.
+      unhealthyPodEvictionPolicy: ""
 
 # ======================================================================
 # Bucket Replicate component
@@ -1064,6 +1071,9 @@ bucketReplicate:
     minAvailable: ""
     # -- Maximum unavailable pods. Falls back to `global.pdb.maxUnavailable`.
     maxUnavailable: ""
+    # -- Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.
+    # Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.
+    unhealthyPodEvictionPolicy: ""
 
 # ======================================================================
 # Compactor component
@@ -1508,6 +1518,9 @@ compactor:
     minAvailable: ""
     # -- (int or string) Maximum unavailable Compactor pods during a disruption.
     maxUnavailable: ""
+    # -- Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.
+    # Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.
+    unhealthyPodEvictionPolicy: ""
 
 # ======================================================================
 # Query component
@@ -1962,6 +1975,9 @@ query:
     minAvailable: ""
     # -- (int or string) Maximum unavailable Query pods during a disruption.
     maxUnavailable: ""
+    # -- Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.
+    # Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.
+    unhealthyPodEvictionPolicy: ""
 
 # ======================================================================
 # Query Frontend component
@@ -2290,6 +2306,9 @@ queryFrontend:
     minAvailable: ""
     # -- (int or string) Maximum unavailable Query Frontend pods during a disruption.
     maxUnavailable: ""
+    # -- Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.
+    # Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.
+    unhealthyPodEvictionPolicy: ""
 
 # ======================================================================
 # Store Gateway component
@@ -2780,6 +2799,9 @@ storegateway:
     minAvailable: ""
     # -- (int or string) Maximum unavailable Store Gateway pods during a disruption.
     maxUnavailable: ""
+    # -- Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.
+    # Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.
+    unhealthyPodEvictionPolicy: ""
 
 # ======================================================================
 # Receive component
@@ -3331,6 +3353,9 @@ receive:
     minAvailable: ""
     # -- (int or string) Maximum unavailable Receive pods during a disruption.
     maxUnavailable: ""
+    # -- Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.
+    # Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.
+    unhealthyPodEvictionPolicy: ""
 
   # ======================================================================
   # Receive Ingester (only used when `receive.mode` is `split`).
@@ -3753,6 +3778,9 @@ receive:
       minAvailable: ""
       # -- (int or string) Maximum unavailable Router pods during a disruption.
       maxUnavailable: ""
+      # -- Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.
+      # Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.
+      unhealthyPodEvictionPolicy: ""
 
 # ======================================================================
 # Ruler component
@@ -4188,6 +4216,9 @@ ruler:
     minAvailable: ""
     # -- (int or string) Maximum unavailable Ruler pods during a disruption.
     maxUnavailable: ""
+    # -- Eviction policy for unhealthy (not Ready) pods: `IfHealthyBudget` or `AlwaysAllow`.
+    # Falls back to `global.pdb.unhealthyPodEvictionPolicy`; empty keeps the Kubernetes default.
+    unhealthyPodEvictionPolicy: ""
 
 # ======================================================================
 # RustFS subchart (optional local S3-compatible object store)
