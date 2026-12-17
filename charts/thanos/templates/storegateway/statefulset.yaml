@@ -48,6 +48,9 @@ spec:
         {{- include "thanos.podLabels" (dict "root" $ "key" "storegateway") | nindent 8 }}
       annotations:
         checksum/objstore-configuration: {{ $.Values.global.objstore.config | sha256sum }}
+        {{- with $.Values.storegateway.indexCacheConfig }}
+        checksum/index-cache-configuration: {{ tpl . $ | sha256sum }}
+        {{- end }}
         {{- with $.Values.global.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -69,6 +72,9 @@ spec:
             - --data-dir=/var/thanos/store
           {{- if $.Values.storegateway.cachingBucketConfig }}
             - --store.caching-bucket.config-file=/etc/thanos/caching-bucket.yaml
+          {{- end }}
+          {{- if $.Values.storegateway.indexCacheConfig }}
+            - --index-cache.config-file=/etc/thanos/index-cache.yaml
           {{- end }}
           {{- if $shard.minTime }}
             - --min-time={{ $shard.minTime }}
@@ -103,6 +109,12 @@ spec:
               mountPath: /etc/thanos/caching-bucket.yaml
               subPath: caching-bucket.yaml
             {{- end }}
+            {{- if $.Values.storegateway.indexCacheConfig }}
+            - name: index-cache
+              mountPath: /etc/thanos/index-cache.yaml
+              subPath: index-cache.yaml
+              readOnly: true
+            {{- end }}
             {{- include "thanos.extraMountItems" (dict "root" $ "key" "storegateway") | nindent 12 }}
           {{- include "thanos.containerSC" (dict "root" $ "key" "storegateway") | nindent 10 }}
           resources:
@@ -126,6 +138,11 @@ spec:
         - name: caching-bucket
           configMap:
             name: {{ include "thanos.compName" (list $ "storegateway") }}-caching
+        {{- end }}
+        {{- if $.Values.storegateway.indexCacheConfig }}
+        - name: index-cache
+          configMap:
+            name: {{ include "thanos.compName" (list $ "storegateway") }}-index-cache
         {{- end }}
         {{- if not $.Values.storegateway.persistence.enabled }}
         - name: data
