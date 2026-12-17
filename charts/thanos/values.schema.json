@@ -1390,21 +1390,7 @@
         "extraArgs": {
           "description": "Additional CLI arguments appended to the `thanos compact` command.\n`--wait` is always passed (the StatefulSet requires the compactor to run\ncontinuously); retention is managed via `retention.*` above.",
           "items": {
-            "anyOf": [
-              {
-                "required": [],
-                "type": "string"
-              },
-              {
-                "required": [],
-                "type": "string"
-              },
-              {
-                "required": [],
-                "type": "string"
-              }
-            ],
-            "required": []
+            "type": "string"
           },
           "required": [],
           "title": "extraArgs",
@@ -1700,6 +1686,20 @@
           "required": [],
           "title": "labels",
           "type": "object"
+        },
+        "logLevel": {
+          "default": "info",
+          "description": "Log level of the Compactor (--log.level). Empty omits the flag. Ignored when `extraArgs` already carries a --log.level item.",
+          "enum": [
+            "",
+            "debug",
+            "info",
+            "warn",
+            "error"
+          ],
+          "required": [],
+          "title": "logLevel",
+          "type": "string"
         },
         "podLabels": {
           "additionalProperties": true,
@@ -2520,6 +2520,7 @@
         "httpRoute",
         "vpa",
         "retention",
+        "logLevel",
         "extraArgs",
         "resources",
         "podSecurityContext",
@@ -3437,13 +3438,7 @@
         "extraArgs": {
           "description": "Additional CLI arguments appended to the `thanos query` command.",
           "items": {
-            "anyOf": [
-              {
-                "required": [],
-                "type": "string"
-              }
-            ],
-            "required": []
+            "type": "string"
           },
           "required": [],
           "title": "extraArgs",
@@ -3939,6 +3934,20 @@
           "required": [],
           "title": "labels",
           "type": "object"
+        },
+        "logLevel": {
+          "default": "info",
+          "description": "Log level of the Query (--log.level). Empty omits the flag. Ignored when `extraArgs` already carries a --log.level item.",
+          "enum": [
+            "",
+            "debug",
+            "info",
+            "warn",
+            "error"
+          ],
+          "required": [],
+          "title": "logLevel",
+          "type": "string"
         },
         "podLabels": {
           "additionalProperties": true,
@@ -4550,6 +4559,7 @@
         "endpoints",
         "stores",
         "replicaLabels",
+        "logLevel",
         "extraArgs",
         "resources",
         "podSecurityContext",
