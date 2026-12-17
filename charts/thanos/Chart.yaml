@@ -52,4 +52,4 @@ annotations:
       url: https://cloud-native.slack.com/archives/CL25937SP
   artifacthub.io/changes: |
     - kind: added
-      description: storegateway.service.headless makes the Store Gateway Service headless (clusterIP None) when sharding is disabled, so DNS-SRV discovery (Query autogen endpoints or an external Query) resolves every replica instead of the single cluster IP
+      description: "query.service.headless.enabled renders <query>-headless, a headless Service exposing the gRPC Store API, so a Query fronting this one can resolve every pod with dns+ or dnssrv+ and spread its requests. Off by default"
