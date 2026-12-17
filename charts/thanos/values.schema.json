@@ -4232,6 +4232,15 @@
           "title": "replicaLabels",
           "type": "array"
         },
+        "selectorLabels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Labels this Query advertises on its Info endpoint, one `--selector-label` flag per entry.",
+          "required": [],
+          "title": "selectorLabels",
+          "type": "object"
+        },
         "resources": {
           "additionalProperties": true,
           "description": "Resource requests and limits for the Query container.",
@@ -8640,6 +8649,13 @@
           "title": "httpRoute",
           "type": "object"
         },
+        "indexCacheConfig": {
+          "default": "",
+          "description": "Optional index cache configuration (IN-MEMORY, Memcached or Redis),\npassed as `--index-cache.config-file`. Empty keeps the Thanos default,\nan in-memory cache. Provide as an inline YAML string; it goes through\n`tpl`. A change rolls the pods. See https://thanos.io/tip/components/store.md/#index-cache",
+          "required": [],
+          "title": "indexCacheConfig",
+          "type": "string"
+        },
         "ingress": {
           "additionalProperties": true,
           "description": "Kubernetes Ingress configuration for the Store Gateway endpoint.",
@@ -9686,6 +9702,7 @@
         "autoscaling",
         "persistence",
         "cachingBucketConfig",
+        "indexCacheConfig",
         "resources",
         "extraArgs",
         "podSecurityContext",

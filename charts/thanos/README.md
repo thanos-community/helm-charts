@@ -1,6 +1,6 @@
 # Thanos Helm Chart
 
-![Version: 0.55.0](https://img.shields.io/badge/Version-0.55.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.42.5](https://img.shields.io/badge/AppVersion-v0.42.5-informational?style=flat-square)
+![Version: 0.57.0](https://img.shields.io/badge/Version-0.57.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.42.5](https://img.shields.io/badge/AppVersion-v0.42.5-informational?style=flat-square)
 
 <p align="center"><img src="../../docs/imgs/thanos_logo_full.svg" alt="Thanos Logo" width="300"/></p>
 
@@ -1280,6 +1280,7 @@ The table below documents all available values. Top-level keys group settings by
 | query.replicaLabels[1] | string | `"receive_replica"` |  |
 | query.replicaLabels[2] | string | `"ruler_replica"` |  |
 | query.resources | object | {} | Resource requests and limits for the Query container. |
+| query.selectorLabels | object | {} | Labels this Query advertises on its Info endpoint, one `--selector-label` flag per entry. A Query that fans out to this one skips it for queries whose matchers exclude these values. Set them only when every series behind this Query carries them, or the extra series are hidden from those queries. |
 | query.service.annotations | object | {} | Extra annotations for the Query Service. |
 | query.service.grpcNodePort | string | `null` (allocated by Kubernetes) | Static node port for the Query gRPC port. |
 | query.service.grpcPort | int | `10901` | gRPC Store API port exposed by the Query Service. |
@@ -1775,6 +1776,7 @@ The table below documents all available values. Top-level keys group settings by
 | storegateway.httpRoute.matches | list | [] | Gateway matches for the Store Gateway HTTPRoute rules. |
 | storegateway.httpRoute.parentRefs | list | [] | Gateway parentRefs for the Store Gateway HTTPRoute. |
 | storegateway.httpRoute.timeouts | object | {} | Timeouts for the Store Gateway HTTPRoute rule (Gateway API HTTPRouteTimeouts). |
+| storegateway.indexCacheConfig | string | `""` | Optional index cache configuration (IN-MEMORY, Memcached or Redis), passed as `--index-cache.config-file`. Empty keeps the Thanos default, an in-memory cache. Provide as an inline YAML string; it goes through `tpl`. A change rolls the pods. See https://thanos.io/tip/components/store.md/#index-cache |
 | storegateway.ingress.annotations | object | {} | Deprecated. Use `storegateway.ingress.http.annotations` instead. |
 | storegateway.ingress.className | string | `""` | Deprecated. Use `storegateway.ingress.http.className` instead. |
 | storegateway.ingress.enabled | bool | `false` | Deprecated. Use `storegateway.ingress.http.enabled` instead. |
