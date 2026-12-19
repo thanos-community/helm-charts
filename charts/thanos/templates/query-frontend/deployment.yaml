@@ -53,7 +53,7 @@ spec:
             - {{ . | quote }}
           {{- end }}
           {{- range .Values.queryFrontend.extraArgs }}
-            - {{ . | quote }}
+            - {{ tpl (toString .) $ | quote }}
           {{- end }}
           {{- include "thanos.extraEnvBlock" (dict "Values" .Values "component" "queryFrontend") | nindent 10 }}
           {{- include "thanos.extraEnvFromBlock" (dict "Values" .Values "component" "queryFrontend") | nindent 10 }}

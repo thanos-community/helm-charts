@@ -66,7 +66,7 @@ spec:
         - {{ . | quote }}
       {{- end }}
       {{- range .Values.compactor.extraArgs }}
-        - {{ . | quote }}
+        - {{ tpl (toString .) $.root | quote }}
       {{- end }}
       {{- include "thanos.extraEnvBlock" (dict "Values" .Values "component" "compactor") | nindent 6 }}
       {{- include "thanos.extraEnvFromBlock" (dict "Values" .Values "component" "compactor") | nindent 6 }}

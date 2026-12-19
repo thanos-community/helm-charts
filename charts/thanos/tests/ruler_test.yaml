@@ -105,6 +105,23 @@ tests:
           path: spec.template.spec.containers[0].args
           content: "--log.level=debug"
 
+  - it: preserves the alert query template while rendering other extra CLI args
+    template: ruler/statefulset.yaml
+    release:
+      namespace: monitoring
+    set:
+      ruler.enabled: true
+      ruler.extraArgs:
+        - '--alert.query-template=/graph?g0.expr={{.Expr}}&g0.tab=1'
+        - '--label=namespace="{{ .Release.Namespace }}"'
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: '--alert.query-template=/graph?g0.expr={{.Expr}}&g0.tab=1'
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: '--label=namespace="monitoring"'
+
   - it: sets the ruler replica label
     template: ruler/statefulset.yaml
     set:

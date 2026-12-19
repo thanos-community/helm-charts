@@ -53,7 +53,7 @@ spec:
             - {{ . | quote }}
           {{- end }}
           {{- range .Values.bucket.bucketweb.extraArgs }}
-            - {{ . | quote }}
+            - {{ tpl (toString .) $ | quote }}
           {{- end }}
           {{- include "thanos.extraEnvBlock" (dict "Values" $ctx.Values "component" "bucketweb") | nindent 10 }}
           {{- include "thanos.extraEnvFromBlock" (dict "Values" $ctx.Values "component" "bucketweb") | nindent 10 }}
