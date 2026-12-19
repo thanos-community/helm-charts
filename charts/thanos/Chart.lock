@@ -4,6 +4,6 @@ dependencies:
   version: 96.5.0
 - name: rustfs
   repository: https://charts.rustfs.com/
-  version: 1.0.7
-digest: sha256:23967eef8af48267e43f4d6e18db0b95556bd3b404ee1b90e409af2c8cc6f426
-generated: "2026-12-17T12:36:10.324823306Z"
+  version: 1.1.0
+digest: sha256:14b6a17138d68616cb6527c1f4398e3925fbbdd9731ef8a29353bdb921d6b527
+generated: "2026-12-19T04:22:37.491442748Z"
