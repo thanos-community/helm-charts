@@ -52,6 +52,9 @@ spec:
           {{- range (include "thanos.autoGomemlimitArgs" (dict "root" $ "cfg" .Values.bucket.bucketweb) | fromYamlArray) }}
             - {{ . | quote }}
           {{- end }}
+          {{- if not .Values.bucket.bucketweb.adminOperations }}
+            - --disable-admin-operations
+          {{- end }}
           {{- range .Values.bucket.bucketweb.extraArgs }}
             - {{ . | quote }}
           {{- end }}
