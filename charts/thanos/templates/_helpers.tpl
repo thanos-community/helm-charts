@@ -1023,6 +1023,10 @@ shards (hashmod on __block_id). Either dimension may be used on its own.
       {{- if and $useTime $tp.min -}}{{- $_ := set $shard "minTime" $tp.min -}}{{- end -}}
       {{- if and $useTime $tp.max -}}{{- $_ := set $shard "maxTime" $tp.max -}}{{- end -}}
       {{- if and $useTime $tp.resources -}}{{- $_ := set $shard "resources" $tp.resources -}}{{- end -}}
+      {{- if and $useTime (hasKey $tp "replicaCount") -}}{{- $_ := set $shard "replicaCount" $tp.replicaCount -}}{{- end -}}
+      {{- if and $useTime $tp.extraArgs -}}{{- $_ := set $shard "extraArgs" $tp.extraArgs -}}{{- end -}}
+      {{- $size := and $useTime (dig "persistence" "size" "" $tp) -}}
+      {{- if $size -}}{{- $_ := set $shard "persistenceSize" $size -}}{{- end -}}
       {{- $rc := list -}}
       {{- range $extra -}}{{- $rc = append $rc . -}}{{- end -}}
       {{- if $useHash -}}

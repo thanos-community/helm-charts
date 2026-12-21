@@ -23,7 +23,7 @@ metadata:
 spec:
   serviceName: {{ include "thanos.compName" (list $ "storegateway") }}
   {{- if not $.Values.storegateway.autoscaling.enabled }}
-  replicas: {{ $.Values.storegateway.replicaCount }}
+  replicas: {{ hasKey $shard "replicaCount" | ternary $shard.replicaCount $.Values.storegateway.replicaCount }}
   {{- end }}
   {{- if $.Values.storegateway.minReadySeconds }}
   minReadySeconds: {{ $.Values.storegateway.minReadySeconds }}
@@ -90,7 +90,7 @@ spec:
           {{- range (include "thanos.autoGomemlimitArgs" (dict "root" $ "cfg" $.Values.storegateway) | fromYamlArray) }}
             - {{ . | quote }}
           {{- end }}
-          {{- range $.Values.storegateway.extraArgs }}
+          {{- range concat ($.Values.storegateway.extraArgs | default list) ($shard.extraArgs | default list) }}
             - {{ . | quote }}
           {{- end }}
           {{- include "thanos.extraEnvBlock" (dict "Values" $.Values "component" "storegateway") | nindent 10 }}
@@ -175,7 +175,7 @@ spec:
         {{- include "thanos.storageClass" (dict "root" $ "key" "storegateway" "persistence" $.Values.storegateway.persistence) | indent 8 }}
         resources:
           requests:
-            storage: {{ $.Values.storegateway.persistence.size }}
+            storage: {{ $shard.persistenceSize | default $.Values.storegateway.persistence.size }}
   {{- end }}
 {{- end }}
 {{- end }}

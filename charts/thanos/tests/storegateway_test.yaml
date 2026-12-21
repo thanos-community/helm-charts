@@ -1708,6 +1708,78 @@ tests:
               memory: 1Gi
         documentIndex: 3
 
+  - it: applies per-partition replicaCount, extraArgs and persistence.size
+    template: storegateway/statefulset.yaml
+    set:
+      storegateway.enabled: true
+      storegateway.replicaCount: 2
+      storegateway.extraArgs:
+        - --store.grpc.series-max-concurrency=10
+      storegateway.persistence.enabled: true
+      storegateway.persistence.size: 50Gi
+      storegateway.sharded.enabled: true
+      storegateway.sharded.timePartitioning:
+        - min: "-2w"
+          max: ""
+          extraArgs:
+            - --index-cache-size=1000MB
+        - min: "-1y"
+          max: "-2w"
+          replicaCount: 1
+          persistence:
+            size: 100Gi
+          extraArgs:
+            - --index-cache-size=250MB
+        - min: ""
+          max: "-1y"
+          replicaCount: 0
+    asserts:
+      - hasDocuments:
+          count: 3
+      # partition 0: own extraArgs after the shared ones, shared replicas and size
+      - equal:
+          path: spec.replicas
+          value: 2
+        documentIndex: 0
+      - equal:
+          path: spec.volumeClaimTemplates[0].spec.resources.requests.storage
+          value: 50Gi
+        documentIndex: 0
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --store.grpc.series-max-concurrency=10
+        documentIndex: 0
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --index-cache-size=1000MB
+        documentIndex: 0
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: --index-cache-size=250MB
+        documentIndex: 0
+      # partition 1: every override
+      - equal:
+          path: spec.replicas
+          value: 1
+        documentIndex: 1
+      - equal:
+          path: spec.volumeClaimTemplates[0].spec.resources.requests.storage
+          value: 100Gi
+        documentIndex: 1
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --index-cache-size=250MB
+        documentIndex: 1
+      # partition 2: replicaCount 0 is kept, no extra args
+      - equal:
+          path: spec.replicas
+          value: 0
+        documentIndex: 2
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: --index-cache-size=1000MB
+        documentIndex: 2
+
   - it: renders the cross-product of time partitions and hash shards
     template: storegateway/statefulset.yaml
     set:
