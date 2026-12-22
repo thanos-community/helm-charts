@@ -2,7 +2,7 @@ apiVersion: v2
 name: thanos
 description: A helm chart to setup Thanos on Kubernetes, a highly available Prometheus setup with long term storage capabilities.
 type: application
-version: 0.64.0
+version: 0.65.0
 appVersion: "v0.42.5"
 keywords:
   - thanos
@@ -51,5 +51,5 @@ annotations:
     - name: Slack
       url: https://cloud-native.slack.com/archives/CL25937SP
   artifacthub.io/changes: |
-    - kind: changed
-      description: "Bumped the optional kube-prometheus-stack subchart from 94.4.0 to 96.5.0 (major). Only affects releases with kube-prometheus-stack.enabled; review the upstream upgrade notes before upgrading"
+    - kind: added
+      description: compactor.cronJob.failOnTermination, podFailurePolicy, podReplacementPolicy and ttlSecondsAfterFinished, to retry a compaction run stopped by a disruption (eviction, node drain, preemption) and to clean up finished Jobs

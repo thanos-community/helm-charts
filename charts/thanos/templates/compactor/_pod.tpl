@@ -28,6 +28,25 @@ spec:
     - name: compactor
       image: {{ include "thanos.image" (dict "root" . "image" .Values.global.image) | quote }}
       imagePullPolicy: {{ .Values.global.image.pullPolicy }}
+      {{- if and $cron .Values.compactor.cronJob.failOnTermination }}
+      {{- /* Thanos exits 0 on SIGTERM. The second wait lets it finish its shutdown. */}}
+      command:
+        - /bin/sh
+        - -c
+        - |
+          thanos "$@" &
+          pid=$!
+          terminated=0
+          trap 'terminated=1; kill -TERM "$pid"' TERM
+          wait "$pid"
+          code=$?
+          if [ "$terminated" = 1 ]; then
+            wait "$pid"
+            exit 143
+          fi
+          exit "$code"
+        - thanos
+      {{- end }}
       args:
         - compact
         - --http-address=0.0.0.0:{{ .Values.compactor.service.port }}

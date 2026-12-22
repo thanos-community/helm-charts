@@ -2298,12 +2298,39 @@
                 "title": "enabled",
                 "type": "boolean"
               },
+              "failOnTermination": {
+                "default": false,
+                "description": "Exit with code 143 when a run is stopped by SIGTERM (eviction, node\ndrain, preemption). Thanos exits 0 on SIGTERM, so a Job that waits for the\npod to stop records the interrupted run as complete. Runs `thanos` under\n`/bin/sh`, which the image must provide (the official one does).",
+                "required": [],
+                "title": "failOnTermination",
+                "type": "boolean"
+              },
               "failedJobsHistoryLimit": {
                 "default": 3,
                 "description": "Number of failed finished Jobs to keep.",
                 "required": [],
                 "title": "failedJobsHistoryLimit",
                 "type": "integer"
+              },
+              "podFailurePolicy": {
+                "default": {},
+                "description": "Pod failure policy of the Job. Requires `restartPolicy: Never`. To\nretry a run stopped by a disruption without using `backoffLimit`, set\n`failOnTermination: true` and ignore the `DisruptionTarget` condition:\n`rules: [{action: Ignore, onPodConditions: [{type: DisruptionTarget}]}]`.",
+                "required": [],
+                "title": "podFailurePolicy",
+                "type": "object",
+                "additionalProperties": true
+              },
+              "podReplacementPolicy": {
+                "default": "",
+                "description": "When to replace a pod that is being deleted: `TerminatingOrFailed` (at\nonce, so two compactors can overlap) or `Failed` (once it has stopped; use\nit with `failOnTermination: true`). Empty uses the Kubernetes default:\n`Failed` with a `podFailurePolicy`, `TerminatingOrFailed` without.",
+                "required": [],
+                "title": "podReplacementPolicy",
+                "type": "string",
+                "enum": [
+                  "",
+                  "TerminatingOrFailed",
+                  "Failed"
+                ]
               },
               "restartPolicy": {
                 "default": "OnFailure",
@@ -2353,6 +2380,16 @@
                 "required": [],
                 "title": "timeZone",
                 "type": "string"
+              },
+              "ttlSecondsAfterFinished": {
+                "default": null,
+                "description": "Seconds to keep a finished Job, failed or not, before it is deleted.\nUnset when null.",
+                "required": [],
+                "title": "ttlSecondsAfterFinished",
+                "type": [
+                  "integer",
+                  "null"
+                ]
               }
             },
             "required": [],

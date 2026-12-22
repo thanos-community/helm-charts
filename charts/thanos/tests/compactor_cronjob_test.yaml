@@ -201,3 +201,81 @@ tests:
       - equal:
           path: spec.jobTemplate.spec.template.spec.hostUsers
           value: false
+
+  - it: leaves the disruption and cleanup fields unset by default
+    template: compactor/cronjob.yaml
+    set:
+      compactor.cronJob.enabled: true
+    asserts:
+      - notExists:
+          path: spec.jobTemplate.spec.podFailurePolicy
+      - notExists:
+          path: spec.jobTemplate.spec.podReplacementPolicy
+      - notExists:
+          path: spec.jobTemplate.spec.ttlSecondsAfterFinished
+      - notExists:
+          path: spec.jobTemplate.spec.template.spec.containers[0].command
+
+  - it: retries a run stopped by a disruption
+    template: compactor/cronjob.yaml
+    set:
+      compactor.cronJob.enabled: true
+      compactor.cronJob.restartPolicy: Never
+      compactor.cronJob.failOnTermination: true
+      compactor.cronJob.podReplacementPolicy: Failed
+      compactor.cronJob.podFailurePolicy:
+        rules:
+          - action: Ignore
+            onPodConditions:
+              - type: DisruptionTarget
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.podReplacementPolicy
+          value: Failed
+      - equal:
+          path: spec.jobTemplate.spec.podFailurePolicy
+          value:
+            rules:
+              - action: Ignore
+                onPodConditions:
+                  - type: DisruptionTarget
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.containers[0].command[0]
+          value: /bin/sh
+      - matchRegex:
+          path: spec.jobTemplate.spec.template.spec.containers[0].command[2]
+          pattern: exit 143
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.containers[0].args[0]
+          value: compact
+
+  - it: rejects a podFailurePolicy with restartPolicy OnFailure
+    template: compactor/cronjob.yaml
+    set:
+      compactor.cronJob.enabled: true
+      compactor.cronJob.podFailurePolicy:
+        rules:
+          - action: Ignore
+            onPodConditions:
+              - type: DisruptionTarget
+    asserts:
+      - failedTemplate:
+          errorMessage: "compactor.cronJob.podFailurePolicy requires compactor.cronJob.restartPolicy: Never"
+
+  - it: keeps a ttlSecondsAfterFinished of 0
+    template: compactor/cronjob.yaml
+    set:
+      compactor.cronJob.enabled: true
+      compactor.cronJob.ttlSecondsAfterFinished: 0
+    asserts:
+      - equal:
+          path: spec.jobTemplate.spec.ttlSecondsAfterFinished
+          value: 0
+
+  - it: does not wrap the StatefulSet command
+    template: compactor/statefulset.yaml
+    set:
+      compactor.cronJob.failOnTermination: true
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].command
