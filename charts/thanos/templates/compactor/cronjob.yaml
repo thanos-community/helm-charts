@@ -40,6 +40,19 @@ spec:
       {{- if not (kindIs "invalid" $cj.activeDeadlineSeconds) }}
       activeDeadlineSeconds: {{ $cj.activeDeadlineSeconds }}
       {{- end }}
+      {{- if not (kindIs "invalid" $cj.ttlSecondsAfterFinished) }}
+      ttlSecondsAfterFinished: {{ $cj.ttlSecondsAfterFinished }}
+      {{- end }}
+      {{- with $cj.podReplacementPolicy }}
+      podReplacementPolicy: {{ . }}
+      {{- end }}
+      {{- with $cj.podFailurePolicy }}
+      {{- if ne $cj.restartPolicy "Never" }}
+      {{- fail "compactor.cronJob.podFailurePolicy requires compactor.cronJob.restartPolicy: Never" }}
+      {{- end }}
+      podFailurePolicy:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       template:
         {{- include "thanos.compactor.podTemplate" (dict "root" . "cron" true) | nindent 8 }}
 {{- end }}

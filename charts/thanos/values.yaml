@@ -1176,6 +1176,26 @@ compactor:
     activeDeadlineSeconds: null
     # -- Pod restart policy of the Job (`OnFailure` or `Never`).
     restartPolicy: OnFailure
+    # -- Exit with code 143 when a run is stopped by SIGTERM (eviction, node
+    # drain, preemption). Thanos exits 0 on SIGTERM, so a Job that waits for the
+    # pod to stop records the interrupted run as complete. Runs `thanos` under
+    # `/bin/sh`, which the image must provide (the official one does).
+    failOnTermination: false
+    # -- Pod failure policy of the Job. Requires `restartPolicy: Never`. To
+    # retry a run stopped by a disruption without using `backoffLimit`, set
+    # `failOnTermination: true` and ignore the `DisruptionTarget` condition:
+    # `rules: [{action: Ignore, onPodConditions: [{type: DisruptionTarget}]}]`.
+    # @default -- {}
+    podFailurePolicy: {}
+    # -- When to replace a pod that is being deleted: `TerminatingOrFailed` (at
+    # once, so two compactors can overlap) or `Failed` (once it has stopped; use
+    # it with `failOnTermination: true`). Empty uses the Kubernetes default:
+    # `Failed` with a `podFailurePolicy`, `TerminatingOrFailed` without.
+    podReplacementPolicy: ""
+    # -- Seconds to keep a finished Job, failed or not, before it is deleted.
+    # Unset when null.
+    # @default -- null
+    ttlSecondsAfterFinished: null
 
   # PersistentVolumeClaim configuration for the Compactor working directory.
   persistence:
